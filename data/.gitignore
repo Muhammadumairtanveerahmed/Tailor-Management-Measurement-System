@@ -1,0 +1,3 @@
+# Ignore temporary SQLite files; keep the demo database in the repository.
+*.sqlite-wal
+*.sqlite-shm

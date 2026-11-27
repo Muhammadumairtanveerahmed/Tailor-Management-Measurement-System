@@ -1,0 +1,10 @@
+# Project root – this folder is NOT the document root.
+# /tailor/  -> redirect into the app (/tailor/public/)
+RewriteEngine On
+RewriteRule ^$ %{REQUEST_URI}public/ [R=307,L]
+
+# Everything except /public must stay protected:
+# (src/, views/ and data/ also have their own deny rules)
+<FilesMatch "\.(md|bat|lock|json|conf|properties|sql|zip|log)$">
+    Require all denied
+</FilesMatch>
