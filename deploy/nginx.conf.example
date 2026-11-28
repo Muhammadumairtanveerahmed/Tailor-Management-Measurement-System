@@ -1,0 +1,33 @@
+# TailorPro — nginx site configuration (Ubuntu/Debian)
+# Copy to /etc/nginx/sites-available/tailor, then:
+#   sudo ln -sf /etc/nginx/sites-available/tailor /etc/nginx/sites-enabled/tailor
+#   sudo rm -f /etc/nginx/sites-enabled/default
+#   sudo nginx -t && sudo systemctl reload nginx
+#
+# Replace 139.162.48.182 with your domain if you have one.
+# PHP-FPM socket version must match the installed PHP version.
+
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name 139.162.48.182;
+
+    root /var/www/tailor/public;
+    index index.php index.html;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+
+    client_max_body_size 8m;
+}
