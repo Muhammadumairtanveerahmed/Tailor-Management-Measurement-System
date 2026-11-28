@@ -17,7 +17,7 @@ fi
 
 REPO="https://github.com/Muhammadumairtanveerahmed/Tailor-Management-Measurement-System.git"
 APP="/var/www/tailor"
-PUBLIC_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBr1X3oaeqHco5ofc20G+IfjL69uaEQUmACEr79PSajN opencode-tailor-deploy"
+PUBLIC_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBr1X3oaeqHco5ofc20G+IfjL69uaEQUmACEr79PSajN tailor-deploy"
 
 DBPASS="${1:-}"
 if [ -z "$DBPASS" ]; then
@@ -29,7 +29,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y git nginx mysql-server php-fpm php-mysql php-cli php-sqlite3 ufw curl openssl
 
-echo "==> 2/8 Adding OpenCode deploy key (for remote verification)"
+echo "==> 2/8 Adding deploy key (for remote verification)"
 mkdir -p /root/.ssh
 chmod 700 /root/.ssh
 touch /root/.ssh/authorized_keys
