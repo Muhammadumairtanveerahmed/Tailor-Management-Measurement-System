@@ -285,6 +285,10 @@ function page_measurement_save(): void
 
 function page_measurement_delete(): void
 {
+    if (!is_admin()) {
+        flash('warning', 'Only administrators can delete measurements.');
+        redirect('customers');
+    }
     $m = measurement_find((int) get('id'));
     if (!$m) {
         redirect('customers');

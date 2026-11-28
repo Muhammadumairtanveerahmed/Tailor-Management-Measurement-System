@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TailorPro — Software Requirements Specification</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #1f2937; font-size: 10.5pt; line-height: 1.5; margin: 0;
+  }
+  h1, h2, h3, h4 { color: #0f172a; line-height: 1.25; }
+  h1 { font-size: 20pt; margin: 0 0 6pt; }
+  h2 { font-size: 15pt; margin: 18pt 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid #0ea5a4; }
+  h3 { font-size: 12pt; margin: 14pt 0 6pt; color: #0f766e; }
+  h4 { font-size: 10.5pt; margin: 10pt 0 4pt; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt 18pt; padding: 0; }
+  li { margin: 2pt 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 9pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 5pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #e6fffb; color: #0f172a; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f1f5f9; padding: 1pt 3pt; border-radius: 3px; }
+  .cover {
+    min-height: 296mm; display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(135deg, #0f172a 0%, #0f766e 55%, #0ea5a4 100%);
+    color: #fff; margin: -16mm -15mm; padding: 26mm 22mm; page-break-after: always;
+  }
+  .cover .brand { font-size: 13pt; letter-spacing: 3pt; text-transform: uppercase; color: #99f6e4; }
+  .cover h1 { color: #fff; font-size: 34pt; margin: 12pt 0 6pt; }
+  .cover h2 { color: #ccfbf1; border: 0; font-size: 17pt; margin: 0 0 18pt; padding: 0; }
+  .cover .sub { font-size: 12pt; color: #e2e8f0; max-width: 150mm; }
+  .cover .meta { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.28); border-radius: 8px; padding: 12pt 14pt; font-size: 10pt; }
+  .cover .meta table { margin: 0; font-size: 9.5pt; }
+  .cover .meta td { border: 0; color: #e2e8f0; padding: 2pt 8pt 2pt 0; background: transparent !important; }
+  .cover .meta td:first-child { color: #99f6e4; width: 38mm; font-weight: 700; }
+  .cover .footer { font-size: 9pt; color: #cbd5e1; border-top: 1px solid rgba(255,255,255,.25); padding-top: 8pt; }
+  .toc { page-break-after: always; }
+  .toc h2 { border-bottom-color: #0f172a; }
+  .toc ol { list-style: none; margin-left: 0; }
+  .toc li { border-bottom: 1px dotted #cbd5e1; padding: 3pt 0; }
+  .toc .n { display: inline-block; width: 16mm; font-weight: 700; color: #0f766e; }
+  .section { page-break-before: always; }
+  .nobreak { page-break-inside: avoid; }
+  .callout { background: #ecfdf5; border-left: 4px solid #0ea5a4; padding: 8pt 10pt; margin: 8pt 0 12pt; border-radius: 4px; }
+  .warn { background: #fff7ed; border-left-color: #f59e0b; }
+  .info { background: #eff6ff; border-left-color: #3b82f6; }
+  .badge { display: inline-block; font-size: 8pt; font-weight: 700; padding: 1pt 5pt; border-radius: 10pt; background: #ccfbf1; color: #115e59; }
+  .badge.must { background: #dcfce7; color: #166534; }
+  .badge.should { background: #fef3c7; color: #92400e; }
+  .badge.could { background: #e0e7ff; color: #3730a3; }
+  figure { margin: 10pt 0 14pt; page-break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; display: block; }
+  figcaption { font-size: 8.5pt; color: #475569; margin-top: 4pt; text-align: center; }
+  .small { font-size: 9pt; color: #475569; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .kpi { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8pt 10pt; background: #f8fafc; }
+  .kpi b { display: block; font-size: 15pt; color: #0f766e; }
+  .checklist li { list-style: none; margin-left: -14pt; }
+  .checklist li:before { content: "✔ "; color: #16a34a; font-weight: 700; }
+  .footer-note { margin-top: 18pt; border-top: 1px solid #cbd5e1; padding-top: 6pt; font-size: 8.5pt; color: #64748b; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div>
+    <div class="brand">Software Requirements Specification</div>
+    <h1>TailorPro</h1>
+    <h2>Tailor Management &amp; Measurement System</h2>
+    <p class="sub">A secure, paperless web application for customer records, complete Shalwar Kameez
+      measurements, stitching orders, payments, delivery tracking and printable slips.</p>
+  </div>
+  <div class="meta">
+    <table>
+      <tr><td>Document version</td><td>1.0 (Final)</td></tr>
+      <tr><td>Project version</td><td>1.1.0</td></tr>
+      <tr><td>Date</td><td>28 November 2026</td></tr>
+      <tr><td>Prepared by</td><td>Muhammad Umair</td></tr>
+      <tr><td>Technology</td><td>PHP 8 + PDO + MySQL/MariaDB + HTML/CSS/JS</td></tr>
+      <tr><td>Repository</td><td>github.com/Muhammadumairtanveerahmed/Tailor-Management-Measurement-System</td></tr>
+      <tr><td>Status</td><td>Customer, measurement and order modules implemented and tested</td></tr>
+    </table>
+  </div>
+  <div class="footer">Confidential — prepared for project documentation and academic submission.</div>
+</div>
+
+<!-- ================= TOC ================= -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><span class="n">1</span> Introduction</li>
+    <li><span class="n">2</span> Overall Description</li>
+    <li><span class="n">3</span> Functional Requirements</li>
+    <li><span class="n">4</span> External Interface Requirements</li>
+    <li><span class="n">5</span> Non-Functional Requirements</li>
+    <li><span class="n">6</span> Data Requirements</li>
+    <li><span class="n">7</span> Use Cases</li>
+    <li><span class="n">8</span> Validation &amp; Error Handling</li>
+    <li><span class="n">9</span> Security Requirements</li>
+    <li><span class="n">10</span> System Architecture &amp; Deployment</li>
+    <li><span class="n">11</span> Testing &amp; Acceptance Criteria</li>
+    <li><span class="n">12</span> Screenshots</li>
+    <li><span class="n">13</span> Future Enhancements</li>
+    <li><span class="n">A</span> Appendix A — Measurement Field Catalogue</li>
+    <li><span class="n">B</span> Appendix B — Order Types &amp; Statuses</li>
+    <li><span class="n">C</span> Appendix C — Route Map</li>
+    <li><span class="n">D</span> Appendix D — Glossary</li>
+  </ol>
+
+  <h3>Document Control</h3>
+  <table>
+    <tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr>
+    <tr><td>1.0</td><td>28 Nov 2026</td><td>Muhammad Umair</td><td>Initial complete SRS with screenshots and test results.</td></tr>
+  </table>
+
+  <div class="callout info">
+    <strong>How to read this document.</strong> Functional requirements use IDs such as
+    <code>FR-CUS-01</code>. Priority is marked as <span class="badge must">Must</span>,
+    <span class="badge should">Should</span> or <span class="badge could">Could</span>.
+    All “Implemented / Tested” items refer to the current repository build.
+  </div>
+</div>
+
+<!-- ================= 1 ================= -->
+<section class="section">
+  <h2>1. Introduction</h2>
+
+  <h3>1.1 Purpose</h3>
+  <p>This Software Requirements Specification (SRS) defines the functional and non-functional
+    requirements for <strong>TailorPro</strong>, a web-based Tailor Management &amp; Measurement
+    System. It is intended for the project owner, developers, testers, academic evaluators and
+    future maintainers. The document describes what the system must do, the data it stores, the
+    security controls it applies, how it is deployed, and how it has been verified.</p>
+
+  <h3>1.2 Scope</h3>
+  <p>TailorPro replaces paper registers and measurement notebooks in a tailoring shop. The system
+    covers:</p>
+  <ul>
+    <li>Customer registration, search, profile, edit and deletion.</li>
+    <li>A complete measurement book for Shalwar Kameez, with two measurement methods:
+      <strong>Body Measurement</strong> and <strong>Existing Stitched Suit Measurement</strong>.</li>
+    <li>Multiple measurement profiles per customer, measurement history, copy and printable slips.</li>
+    <li>Stitching orders/jobs with fabric details, delivery dates, status pipeline and printable job cards.</li>
+    <li>Payments, balances and monthly financial summaries.</li>
+    <li>Users, roles, shop settings, activity log and security controls.</li>
+    <li>Deployment on XAMPP (Windows) and on a Linux VPS with nginx + PHP-FPM + MySQL.</li>
+  </ul>
+  <p><strong>Out of scope for version 1.1:</strong> online customer self-service portal, SMS/WhatsApp
+    gateway, online card payments, multi-branch accounting, native mobile apps and barcode/RFID hardware.</p>
+
+  <h3>1.3 Definitions and Acronyms</h3>
+  <table>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>Kameez</td><td>Shirt / upper garment of Shalwar Kameez.</td></tr>
+    <tr><td>Shalwar</td><td>Trouser / lower garment of Shalwar Kameez.</td></tr>
+    <tr><td>Teera</td><td>Shoulder measurement, seam to seam.</td></tr>
+    <tr><td>Daman</td><td>Full hem width of the kameez, corner to corner.</td></tr>
+    <tr><td>Paincha</td><td>Bottom opening of the shalwar.</td></tr>
+    <tr><td>Aasan</td><td>Crotch depth / centre seam measurement.</td></tr>
+    <tr><td>Chaak</td><td>Side slit in the kameez.</td></tr>
+    <tr><td>Ease / Loosing</td><td>Extra allowance added to body measurements for comfort. It is recorded, not silently added to values.</td></tr>
+    <tr><td>Body Measurement</td><td>Measurements taken directly on the customer’s body.</td></tr>
+    <tr><td>Existing Suit Measurement</td><td>Measurements taken flat from an already stitched suit; no automatic ease is applied.</td></tr>
+    <tr><td>PDO</td><td>PHP Data Objects — database access layer using prepared statements.</td></tr>
+    <tr><td>CSRF</td><td>Cross-Site Request Forgery protection using a per-session token.</td></tr>
+    <tr><td>CRUD</td><td>Create, Read, Update, Delete.</td></tr>
+    <tr><td>XSS</td><td>Cross-Site Scripting; mitigated by escaping all output.</td></tr>
+  </table>
+
+  <h3>1.4 References</h3>
+  <ul>
+    <li>IEEE 830-1998 — Recommended Practice for Software Requirements Specifications.</li>
+    <li>PHP 8 Manual — PDO, sessions, password hashing, security.</li>
+    <li>MySQL 8 / MariaDB 10.4 Reference Manual.</li>
+    <li>OWASP Top 10 — web application security risks.</li>
+    <li>Project repository: <span class="mono">github.com/Muhammadumairtanveerahmed/Tailor-Management-Measurement-System</span></li>
+  </ul>
+
+  <h3>1.5 Document Overview</h3>
+  <p>Section 2 gives the product context and user classes. Section 3 lists every functional
+    requirement. Sections 4–5 cover interfaces and quality attributes. Section 6 defines the data
+    model. Section 7 contains use cases. Sections 8–9 cover validation and security. Section 10
+    explains architecture and deployment. Section 11 reports testing. Section 12 contains the
+    screenshots. Appendices provide the field catalogue, order types, route map and glossary.</p>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="section">
+  <h2>2. Overall Description</h2>
+
+  <h3>2.1 Product Perspective</h3>
+  <p>TailorPro is a standalone, server-rendered web application. It uses a front controller
+    (<code>public/index.php</code>) with a whitelisted <code>?page=</code> routing table, so it works
+    on XAMPP, Apache, nginx and plain shared hosting without URL rewriting. The application is
+    deliberately framework-free: plain PHP 8, PDO prepared statements, server-rendered views and a
+    small amount of vanilla JavaScript. Font Awesome is bundled locally, so the UI works offline
+    and does not depend on a CDN.</p>
+
+  <div class="grid2">
+    <div class="kpi"><b>PHP 8.2+</b>Server-side application</div>
+    <div class="kpi"><b>MySQL / MariaDB</b>Default database; SQLite fallback</div>
+    <div class="kpi"><b>PDO</b>Prepared statements everywhere</div>
+    <div class="kpi"><b>Responsive UI</b>Sidebar, cards, tables, printable slips</div>
+  </div>
+
+  <h3>2.2 Product Functions</h3>
+  <ul>
+    <li><strong>Authentication:</strong> secure login, logout, throttling, session timeout, roles.</li>
+    <li><strong>Customers:</strong> register, list, search, profile, edit, delete, relationship history.</li>
+    <li><strong>Measurements:</strong> two methods, Kameez and Shalwar field sets, units, fitting, ease, notes, multiple profiles, history, copy, print.</li>
+    <li><strong>Orders:</strong> create, edit, list, filter, status pipeline, delivery dates, job card.</li>
+    <li><strong>Payments:</strong> total, received, balance, payment note, monthly summary.</li>
+    <li><strong>Dashboard:</strong> operational and financial KPIs, overdue orders, recent activity.</li>
+    <li><strong>Administration:</strong> users, roles, shop settings, order prefix, activity log.</li>
+    <li><strong>Security:</strong> bcrypt, CSRF, XSS escaping, SQL-injection protection, headers, protected folders.</li>
+  </ul>
+
+  <h3>2.3 User Classes and Characteristics</h3>
+  <table>
+    <tr><th>User class</th><th>Description</th><th>Permissions</th></tr>
+    <tr><td>Administrator</td><td>Shop owner or manager.</td><td>All pages; create/edit/delete customers, measurements and orders; manage users and settings.</td></tr>
+    <tr><td>Staff / Tailor</td><td>Shop employee who records measurements and updates jobs.</td><td>Create/edit customers, measurements and orders; update order status and payments; cannot delete records or manage users/settings.</td></tr>
+    <tr><td>Customer (indirect)</td><td>Person whose measurements and orders are recorded.</td><td>No login in version 1.1; interacts through shop staff.</td></tr>
+    <tr><td>Deployment administrator</td><td>Person who installs and maintains the server.</td><td>Shell, database and web-server configuration; not an application role.</td></tr>
+  </table>
+
+  <h3>2.4 Operating Environment</h3>
+  <table>
+    <tr><th>Layer</th><th>Requirement</th></tr>
+    <tr><td>Client</td><td>Modern browser (Chrome, Edge, Firefox, Safari); minimum 1280×720 recommended; A4 printer for slips.</td></tr>
+    <tr><td>Web server</td><td>Apache 2.4 (XAMPP) or nginx 1.24 + PHP-FPM.</td></tr>
+    <tr><td>PHP</td><td>PHP 8.2 or newer with <code>pdo_mysql</code> (default) or <code>pdo_sqlite</code> (fallback), <code>openssl</code>, <code>session</code>.</td></tr>
+    <tr><td>Database</td><td>MySQL 8 / MariaDB 10.4+; SQLite 3 fallback for single-file installs.</td></tr>
+    <tr><td>OS</td><td>Windows 10/11 with XAMPP, or Ubuntu 24.04 / Debian Linux VPS.</td></tr>
+    <tr><td>Network</td><td>HTTP for local development; HTTPS strongly recommended in production.</td></tr>
+  </table>
+
+  <h3>2.5 Design and Implementation Constraints</h3>
+  <ul>
+    <li>No framework, Composer or build step; deployment must work by copying/cloning files.</li>
+    <li>Only <code>public/</code> may be the web root. <code>src/</code>, <code>views/</code> and <code>data/</code> must not be directly accessible.</li>
+    <li>All SQL must use PDO prepared statements; no string-concatenated user input.</li>
+    <li>Measurement values are stored as JSON so values such as <code>40</code>, <code>40.5</code> and <code>39 1/2</code> are preserved exactly.</li>
+    <li>The UI must be entirely in English with a professional Font Awesome icon set.</li>
+    <li>The application must not apply automatic ease to existing stitched suit measurements.</li>
+  </ul>
+
+  <h3>2.6 Assumptions and Dependencies</h3>
+  <ul>
+    <li>The shop has a computer and a printer for A4 slips.</li>
+    <li>The deployment administrator provides MySQL credentials and makes <code>data/</code> writable when SQLite is used.</li>
+    <li>The server clock is correct; delivery and “today” filters depend on it.</li>
+    <li>Backups are taken regularly by the shop owner or hosting administrator.</li>
+    <li>Default credentials (<code>admin / admin123</code>) are changed immediately after installation.</li>
+  </ul>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="section">
+  <h2>3. Functional Requirements</h2>
+  <p>Each requirement has an ID, priority and current status. “Implemented / Tested” means the
+    behaviour exists in the repository and was exercised by the HTTP smoke tests described in
+    Section 11.</p>
+
+  <h3>3.1 Authentication and Session Management</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-AUTH-01</td><td>The system shall provide a login page with username and password fields.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-AUTH-02</td><td>Passwords shall be stored using <code>password_hash()</code> (bcrypt) and verified with <code>password_verify()</code>.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-AUTH-03</td><td>After five failed attempts the login shall be throttled with a delay.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-AUTH-04</td><td>Every page except login shall require an authenticated session.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-AUTH-05</td><td>Sessions shall use HttpOnly and SameSite cookies, periodic ID regeneration and an idle timeout.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-AUTH-06</td><td>Logout shall destroy the session and redirect to the login page.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+  </table>
+
+  <h3>3.2 Customer Management</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-CUS-01</td><td>The system shall register a customer with name (required), phone, email, gender, address and notes.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-CUS-02</td><td>Each customer shall receive an automatic unique code in the form <code>C-0001</code>.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-CUS-03</td><td>The system shall reject a duplicate customer with the same name and phone number.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-CUS-04</td><td>The customer list shall support search by name, mobile number, code and email.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-CUS-05</td><td>The system shall allow editing customer contact details.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-CUS-06</td><td>The system shall allow an administrator to delete a customer after confirmation.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-CUS-07</td><td>Deleting a customer shall cascade-delete related measurements and orders.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-CUS-08</td><td>The customer profile shall show registration date, contact information, previous measurements and orders.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-CUS-09</td><td>The profile shall provide buttons for View Profile, Add Measurement, Measurement History and Create Stitching Order.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-CUS-10</td><td>“Add Measurement” shall open the measurement form with the correct customer ID pre-selected.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+  </table>
+
+  <h3>3.3 Measurement Management</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-MEA-01</td><td>The system shall support two methods: Body Measurement and Existing Stitched Suit Measurement.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-02</td><td>The Kameez section shall provide Length, Shoulder (Teera), Chest, Waist, Hip, Daman, Sleeve Length, Sleeve Opening, Armhole, Bicep, Neck Width, Front Neck Depth, Back Neck Depth, Collar Size and Side Slit / Chaak.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-03</td><td>The Shalwar section shall provide Length, Waist, Paincha, Aasan, Thigh, Knee and Hip / Seat.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-04</td><td>The user shall choose inches or centimeters for the profile.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-05</td><td>The user shall choose a fitting preference: Regular, Slim, Loose or Custom.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-06</td><td>For body measurements, the user shall record a custom ease allowance.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-07</td><td>Existing stitched suit measurements shall not receive automatic ease; the ease field shall be stored empty.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-08</td><td>Measurement values shall accept whole numbers, decimals and fractions such as <code>40</code>, <code>40.5</code> and <code>39 1/2</code>.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-09</td><td>The system shall store measurement values in a JSON column so new fields do not require schema migration.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-10</td><td>A customer may have multiple measurement profiles with different titles.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-11</td><td>The system shall allow editing an existing measurement profile.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-12</td><td>The system shall allow copying a measurement profile into a new profile.</td><td><span class="badge should">Should</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-13</td><td>The system shall provide a measurement history page per customer with edit, print, copy and delete actions.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-MEA-14</td><td>The system shall print a clean A4 measurement slip showing method, unit, fitting, ease and all recorded values.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+  </table>
+
+  <h3>3.4 Orders, Jobs and Delivery</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-ORD-01</td><td>The system shall create a stitching order for an existing customer.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ORD-02</td><td>An order shall support type, pieces, fabric, fabric quantity, order date and delivery date.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ORD-03</td><td>An order may optionally reference a measurement profile; the job card shall print those measurements.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ORD-04</td><td>Order numbers shall be generated automatically using the configured prefix and the next number.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ORD-05</td><td>The status pipeline shall be Pending → Cutting → Stitching → Ready → Delivered, plus Cancelled.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ORD-06</td><td>The order list shall filter by status, due today, overdue, unpaid and free-text search.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ORD-07</td><td>The order detail page shall show customer, dates, status, payment and linked measurements.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ORD-08</td><td>The system shall allow an administrator to delete an order after confirmation.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ORD-09</td><td>The system shall print an A4 job card / delivery slip with customer, order, payment, measurements and signature lines.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ORD-10</td><td>The dashboard shall highlight overdue and due-today orders.</td><td><span class="badge should">Should</span></td><td>Implemented / Tested</td></tr>
+  </table>
+
+  <h3>3.5 Payments and Financial Summary</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-PAY-01</td><td>Each order shall store total amount and amount received.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-PAY-02</td><td>The balance shall be calculated as <code>total − paid</code> and never shown below zero.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-PAY-03</td><td>Received amount shall not exceed the total amount.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-PAY-04</td><td>A payment note shall be stored and printed on the job card.</td><td><span class="badge should">Should</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-PAY-05</td><td>The dashboard shall show monthly billed, received and outstanding totals.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+  </table>
+
+  <h3>3.6 Dashboard and Reporting</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-DASH-01</td><td>The dashboard shall show total customers, open orders, overdue orders, delivery today and ready orders.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-DASH-02</td><td>The dashboard shall show orders this month and monthly financial totals.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-DASH-03</td><td>The dashboard shall list latest orders with status and balance.</td><td><span class="badge should">Should</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-DASH-04</td><td>The dashboard shall show recent activity for administrators.</td><td><span class="badge should">Should</span></td><td>Implemented / Tested</td></tr>
+  </table>
+
+  <h3>3.7 Users and Settings</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-ADM-01</td><td>Administrators shall create, edit, enable/disable and delete users.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ADM-02</td><td>Usernames shall be unique, 3–30 characters using letters, digits, underscore, dot or hyphen.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ADM-03</td><td>Passwords shall be at least 8 characters.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ADM-04</td><td>Administrators shall configure shop name, tagline, address, phone, currency, default ease and order prefix.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ADM-05</td><td>The system shall write an activity log for login, customer, measurement, order, user and settings changes.</td><td><span class="badge should">Should</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ADM-06</td><td>Only administrators shall access Users and Settings pages.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+  </table>
+
+  <h3>3.8 Printing</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-PRN-01</td><td>Measurement slips and job cards shall be printable on A4 without the application sidebar or topbar.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-PRN-02</td><td>Print pages shall show the shop name, tagline, address and phone from settings.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-PRN-03</td><td>Measurement slips shall show method, unit, fitting, ease and all recorded values.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-PRN-04</td><td>Job cards shall show order number, customer, dates, status, payment, balance, measurements and signature lines.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+  </table>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="section">
+  <h2>4. External Interface Requirements</h2>
+
+  <h3>4.1 User Interfaces</h3>
+  <ul>
+    <li>Professional English interface with a fixed left sidebar, top bar, cards, tables and forms.</li>
+    <li>Font Awesome 6.5.2 icons are bundled locally under <code>public/assets/vendor/</code>.</li>
+    <li>Responsive layout for desktop and tablet; forms use a two-column grid that collapses on small screens.</li>
+    <li>Flash messages use success, warning and danger styles; inline validation errors appear under fields.</li>
+    <li>Measurement form provides method cards, unit selector, fitting selector, ease box and grouped Kameez/Shalwar sections.</li>
+    <li>Printable pages hide navigation and use a clean A4 layout with signature lines.</li>
+  </ul>
+
+  <h3>4.2 Hardware Interfaces</h3>
+  <ul>
+    <li>Standard keyboard, mouse and monitor; no special hardware required.</li>
+    <li>A4 printer for measurement slips and job cards.</li>
+    <li>Network connection to the web server; localhost or LAN for shop use.</li>
+  </ul>
+
+  <h3>4.3 Software Interfaces</h3>
+  <table>
+    <tr><th>Interface</th><th>Description</th></tr>
+    <tr><td>MySQL / MariaDB</td><td>Primary data store via PDO. Database and tables are created automatically on first run.</td></tr>
+    <tr><td>SQLite</td><td>Optional single-file fallback when <code>TAILOR_DB_DRIVER=sqlite</code>.</td></tr>
+    <tr><td>Apache / nginx</td><td>Serves <code>public/</code> and passes PHP requests to PHP or PHP-FPM.</td></tr>
+    <tr><td>Browser</td><td>HTML5, CSS3, vanilla JavaScript; no external CDN required.</td></tr>
+  </table>
+
+  <h3>4.4 Communication Interfaces</h3>
+  <ul>
+    <li>HTTP/HTTPS requests and responses; same-origin navigation only.</li>
+    <li>No third-party analytics, tracking scripts or CDN calls.</li>
+    <li>Session cookie carries the authenticated session; CSRF token is embedded in every POST form.</li>
+  </ul>
+</section>
+
+<!-- ================= 5 ================= -->
+<section class="section">
+  <h2>5. Non-Functional Requirements</h2>
+
+  <h3>5.1 Performance</h3>
+  <ul>
+    <li>NFR-PERF-01: A typical page shall render in under 2 seconds on a local XAMPP/LAMP installation.</li>
+    <li>NFR-PERF-02: Lists shall be limited (default 200 customers, 500 orders) to keep pages responsive.</li>
+    <li>NFR-PERF-03: Measurement values are stored as JSON to avoid expensive schema changes and joins for optional fields.</li>
+  </ul>
+
+  <h3>5.2 Security</h3>
+  <ul>
+    <li>NFR-SEC-01: All passwords shall be hashed with bcrypt; plaintext passwords shall never be stored.</li>
+    <li>NFR-SEC-02: All SQL shall use prepared statements; no user input shall be concatenated into SQL.</li>
+    <li>NFR-SEC-03: All HTML output shall be escaped with <code>htmlspecialchars()</code>.</li>
+    <li>NFR-SEC-04: Every POST shall include and verify a CSRF token; mismatches return HTTP 419.</li>
+    <li>NFR-SEC-05: Login shall be throttled after repeated failures; sessions shall expire after inactivity.</li>
+    <li>NFR-SEC-06: Only <code>public/</code> shall be web-accessible; sensitive folders shall be protected.</li>
+    <li>NFR-SEC-07: Security headers shall include nosniff, frame options, referrer policy and permissions policy.</li>
+  </ul>
+
+  <h3>5.3 Usability</h3>
+  <ul>
+    <li>All labels, hints, buttons, messages and empty states shall be in clear English.</li>
+    <li>Common actions shall be reachable within two clicks from the customer profile.</li>
+    <li>Destructive actions shall require confirmation.</li>
+    <li>Measurement hints shall explain how to take each measurement.</li>
+  </ul>
+
+  <h3>5.4 Reliability and Availability</h3>
+  <ul>
+    <li>The app shall handle missing records gracefully with a flash message and redirect.</li>
+    <li>Foreign keys shall preserve referential integrity; customer deletion cascades related data.</li>
+    <li>The app shall work without Composer or a build pipeline.</li>
+  </ul>
+
+  <h3>5.5 Maintainability and Portability</h3>
+  <ul>
+    <li>Clear separation: <code>src/</code> for logic, <code>views/</code> for templates, <code>public/</code> for assets and entry point.</li>
+    <li>Database driver can be switched with configuration; SQL portability helpers isolate MySQL/SQLite differences.</li>
+    <li>Measurement fields are defined in one catalogue (<code>src/fields.php</code>), making additions easy.</li>
+  </ul>
+
+  <h3>5.6 Backup and Recovery</h3>
+  <ul>
+    <li>MySQL backups via <code>mysqldump</code>; SQLite fallback backup by copying <code>data/tailor.sqlite</code>.</li>
+    <li>Restoring the database shall restore customers, measurements, orders and payments.</li>
+  </ul>
+</section>
+
+<!-- ================= 6 ================= -->
+<section class="section">
+  <h2>6. Data Requirements</h2>
+
+  <h3>6.1 Entity Relationship Overview</h3>
+  <table>
+    <tr><th>Entity</th><th>Relationship</th></tr>
+    <tr><td>users</td><td>One user creates many activity entries and orders.</td></tr>
+    <tr><td>customers</td><td>One customer has many measurements and many orders.</td></tr>
+    <tr><td>measurements</td><td>Belongs to one customer; may be referenced by many orders (optional).</td></tr>
+    <tr><td>orders</td><td>Belongs to one customer; optionally references one measurement.</td></tr>
+    <tr><td>activity</td><td>Audit records linked to the acting user (nullable for system actions).</td></tr>
+    <tr><td>settings</td><td>Key/value shop configuration; no direct relation.</td></tr>
+  </table>
+
+  <h3>6.2 Table Definitions</h3>
+  <table>
+    <tr><th>Table</th><th>Key columns</th><th>Constraints</th></tr>
+    <tr><td><code>users</code></td><td>id, username, password_hash, name, role, active, created_at</td><td>username unique; role admin/staff; password hash bcrypt.</td></tr>
+    <tr><td><code>customers</code></td><td>id, code, name, phone, email, gender, address, notes, created_at, updated_at</td><td>code unique; name required; indexes on name and phone.</td></tr>
+    <tr><td><code>measurements</code></td><td>id, customer_id, title, method, unit, fitting, ease, garment, data (JSON), notes, timestamps</td><td>FK customer_id → customers(id) ON DELETE CASCADE; method body/suit; unit in/cm.</td></tr>
+    <tr><td><code>orders</code></td><td>id, order_no, customer_id, measurement_id, type, pieces, fabric, dates, status, total, paid, notes, created_by</td><td>order_no unique; FKs to customers and measurements; status enum; paid ≤ total enforced by application.</td></tr>
+    <tr><td><code>activity</code></td><td>id, user_id, action, detail, created_at</td><td>user_id nullable; append-only audit trail.</td></tr>
+    <tr><td><code>settings</code></td><td>setting_key, value</td><td>setting_key primary key; key/value pairs.</td></tr>
+  </table>
+
+  <h3>6.3 Measurement JSON Structure</h3>
+  <p>Measurement values are stored in the <code>measurements.data</code> column as a JSON object.
+    Example:</p>
+  <pre style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:8pt;font-size:8.5pt;white-space:pre-wrap;">{
+  "kameez_length": "42", "shoulder": "18", "chest": "40", "waist": "38",
+  "hip": "42", "daman": "24", "sleeve": "24", "sleeve_opening": "5.5",
+  "armhole": "9", "bicep": "12", "neck_width": "6.5", "neck_front": "7",
+  "neck_back": "1.5", "collar": "15.5", "chaak": "15",
+  "sw_length": "40", "sw_waist": "38", "paincha": "8", "aasan": "14",
+  "thigh": "24", "knee": "18", "sw_hip": "42"
+}</pre>
+
+  <h3>6.4 Enumerations</h3>
+  <table>
+    <tr><th>Enumeration</th><th>Values</th></tr>
+    <tr><td>Measurement method</td><td><code>body</code> (Body Measurement), <code>suit</code> (Existing Stitched Suit Measurement)</td></tr>
+    <tr><td>Unit</td><td><code>in</code> (Inches), <code>cm</code> (Centimeters)</td></tr>
+    <tr><td>Fitting</td><td>Regular, Slim, Loose, Custom</td></tr>
+    <tr><td>Order status</td><td>Pending, Cutting, Stitching, Ready, Delivered, Cancelled</td></tr>
+    <tr><td>User role</td><td>admin, staff</td></tr>
+  </table>
+
+  <h3>6.5 Data Integrity Rules</h3>
+  <ul>
+    <li>Customer code and order number are unique.</li>
+    <li>Deleting a customer cascades to measurements and orders; deleting a measurement sets linked order references to NULL.</li>
+    <li>Duplicate customer name + phone is rejected by the application.</li>
+    <li>Duplicate measurement title for the same customer and method is rejected.</li>
+    <li>At least one measurement value is required per profile.</li>
+    <li>Paid amount is clamped to the order total; balance is never negative.</li>
+  </ul>
+</section>
+
+<!-- ================= 7 ================= -->
+<section class="section">
+  <h2>7. Use Cases</h2>
+
+  <h3>UC-01 — Log in</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> user account exists and is active.</p>
+  <ol>
+    <li>User opens the login page.</li>
+    <li>User enters username and password.</li>
+    <li>System verifies the password hash and creates a session.</li>
+    <li>System redirects to the dashboard.</li>
+  </ol>
+  <p><strong>Alternate:</strong> invalid credentials show an error; five failures trigger throttling.</p>
+
+  <h3>UC-02 — Register a customer</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> logged in.</p>
+  <ol>
+    <li>User opens Customers → New Customer.</li>
+    <li>User enters name, phone, email, gender, address and notes.</li>
+    <li>System validates required fields, email format and duplicate name+phone.</li>
+    <li>System creates a customer code and saves the record.</li>
+    <li>System redirects to the customer profile.</li>
+  </ol>
+
+  <h3>UC-03 — Search customers</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> logged in.</p>
+  <ol>
+    <li>User enters a name, mobile number, code or email in the search box.</li>
+    <li>System performs a parameterised LIKE query.</li>
+    <li>System displays matching customers.</li>
+  </ol>
+
+  <h3>UC-04 — Edit a customer</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> customer exists.</p>
+  <ol>
+    <li>User opens the customer profile and clicks Edit.</li>
+    <li>Form is pre-filled with current data.</li>
+    <li>User changes values and saves.</li>
+    <li>System validates and updates the record, then returns to the profile.</li>
+  </ol>
+
+  <h3>UC-05 — Delete a customer</h3>
+  <p><strong>Actor:</strong> Administrator. <strong>Precondition:</strong> customer exists; user is admin.</p>
+  <ol>
+    <li>Admin clicks Delete on the profile.</li>
+    <li>Browser asks for confirmation.</li>
+    <li>System deletes the customer; foreign keys cascade measurements and orders.</li>
+    <li>System logs the action and shows a success message.</li>
+  </ol>
+
+  <h3>UC-06 — Add a body measurement</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> customer exists.</p>
+  <ol>
+    <li>User clicks Add Measurement on the profile.</li>
+    <li>Form opens with the customer pre-selected.</li>
+    <li>User selects Body Measurement, unit and fitting, and enters an ease allowance.</li>
+    <li>User records Kameez and Shalwar values and notes.</li>
+    <li>System validates numeric values and at least one entry.</li>
+    <li>System saves the profile as JSON and redirects to measurement history.</li>
+  </ol>
+
+  <h3>UC-07 — Add an existing stitched suit measurement</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> customer exists and has a stitched suit to measure.</p>
+  <ol>
+    <li>User opens the measurement form and selects Existing Stitched Suit.</li>
+    <li>The ease box is hidden and no automatic ease is applied.</li>
+    <li>User records flat measurements from the garment.</li>
+    <li>System saves the profile with an empty ease value.</li>
+  </ol>
+
+  <h3>UC-08 — Edit or copy a measurement</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> measurement profile exists.</p>
+  <ol>
+    <li>User opens Measurement History.</li>
+    <li>User clicks Edit or Copy.</li>
+    <li>System loads the existing values into the form.</li>
+    <li>User changes the title/values and saves.</li>
+    <li>System updates the profile or creates a new one.</li>
+  </ol>
+
+  <h3>UC-09 — Create a stitching order</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> customer exists.</p>
+  <ol>
+    <li>User clicks Create Stitching Order from the profile or New Order from the menu.</li>
+    <li>User selects order type, pieces, fabric, dates, optional measurement, total and advance.</li>
+    <li>System validates values and generates an order number.</li>
+    <li>System saves the order and redirects to its detail page.</li>
+  </ol>
+
+  <h3>UC-10 — Update status and payment</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> order exists.</p>
+  <ol>
+    <li>User opens the order detail page.</li>
+    <li>User selects the next status or edits payment values.</li>
+    <li>System updates the order, recalculates balance and writes an activity entry.</li>
+  </ol>
+
+  <h3>UC-11 — Print a measurement slip or job card</h3>
+  <p><strong>Actor:</strong> Admin / Staff. <strong>Precondition:</strong> record exists.</p>
+  <ol>
+    <li>User clicks Print on the measurement history or order detail page.</li>
+    <li>System renders a print-only A4 page with shop details and signature lines.</li>
+    <li>User prints or saves as PDF from the browser.</li>
+  </ol>
+
+  <h3>UC-12 — Manage users and settings</h3>
+  <p><strong>Actor:</strong> Administrator. <strong>Precondition:</strong> logged in as admin.</p>
+  <ol>
+    <li>Admin opens Users or Settings.</li>
+    <li>Admin creates/edits a user or updates shop details.</li>
+    <li>System validates uniqueness/password length and saves changes.</li>
+  </ol>
+</section>
+
+<!-- ================= 8 ================= -->
+<section class="section">
+  <h2>8. Validation and Error Handling</h2>
+
+  <h3>8.1 Field Validation Rules</h3>
+  <table>
+    <tr><th>Entity / field</th><th>Rule</th><th>Error behaviour</th></tr>
+    <tr><td>Customer name</td><td>Required; maximum 100 characters.</td><td>Inline error; form re-displayed with entered values.</td></tr>
+    <tr><td>Customer phone</td><td>Optional; 6–20 characters from digits, +, -, space, parentheses.</td><td>Inline error.</td></tr>
+    <tr><td>Customer email</td><td>Optional; valid email format.</td><td>Inline error.</td></tr>
+    <tr><td>Duplicate customer</td><td>Same name (case-insensitive) and phone is rejected.</td><td>Inline error on name field.</td></tr>
+    <tr><td>Measurement title</td><td>Required; maximum 100 characters; unique per customer + method.</td><td>Inline error; form re-displayed.</td></tr>
+    <tr><td>Measurement method</td><td>Must be <code>body</code> or <code>suit</code>; defaults to body.</td><td>Normalised server-side.</td></tr>
+    <tr><td>Measurement unit</td><td>Must be <code>in</code> or <code>cm</code>; defaults to inches.</td><td>Normalised server-side.</td></tr>
+    <tr><td>Fitting</td><td>Must be Regular, Slim, Loose or Custom; defaults to Regular.</td><td>Normalised server-side.</td></tr>
+    <tr><td>Ease</td><td>Optional; numeric value such as <code>3</code>, <code>+3</code> or <code>3.5</code>; stored only for body method.</td><td>Inline error; suit method stores empty.</td></tr>
+    <tr><td>Measurement values</td><td>Numeric fields accept integers, decimals or fractions; at least one value required.</td><td>Inline error per field; general error if all empty.</td></tr>
+    <tr><td>Order customer</td><td>Required and must exist.</td><td>Redirect or validation error.</td></tr>
+    <tr><td>Order pieces</td><td>Integer ≥ 1; defaults to 1.</td><td>Clamped server-side.</td></tr>
+    <tr><td>Order total / paid</td><td>Numeric ≥ 0; paid is clamped to total.</td><td>Balance never negative.</td></tr>
+    <tr><td>Order status</td><td>Must be one of the defined statuses.</td><td>Invalid status shows an error and redirects.</td></tr>
+    <tr><td>User username</td><td>3–30 characters: letters, digits, underscore, dot or hyphen; unique.</td><td>Inline error.</td></tr>
+    <tr><td>User password</td><td>Minimum 8 characters; required for new users.</td><td>Inline error.</td></tr>
+    <tr><td>CSRF token</td><td>Required on every POST and must match the session token.</td><td>HTTP 419 “Session expired”.</td></tr>
+  </table>
+
+  <h3>8.2 Error Handling</h3>
+  <ul>
+    <li>Validation failures re-render the form with inline errors and previously entered values.</li>
+    <li>Missing records show a flash message and redirect to a safe list page.</li>
+    <li>Unknown <code>?page=</code> values return HTTP 404 and fall back to the dashboard.</li>
+    <li>CSRF mismatch returns HTTP 419 with a clear message.</li>
+    <li>Database exceptions are not displayed to end users; the app fails closed.</li>
+  </ul>
+</section>
+
+<!-- ================= 9 ================= -->
+<section class="section">
+  <h2>9. Security Requirements</h2>
+  <table>
+    <tr><th>Threat</th><th>Control</th><th>Implementation</th></tr>
+    <tr><td>Password theft</td><td>Strong one-way hashing</td><td><code>password_hash()</code> with bcrypt; rehash on login when needed.</td></tr>
+    <tr><td>SQL injection</td><td>Parameterised queries</td><td>PDO prepared statements for all reads/writes; no concatenated input.</td></tr>
+    <tr><td>Cross-site scripting</td><td>Output escaping</td><td><code>e()</code> helper uses <code>htmlspecialchars()</code> with UTF-8 and quotes.</td></tr>
+    <tr><td>CSRF</td><td>Per-session token</td><td>Token embedded in every POST form; verified server-side; HTTP 419 on mismatch.</td></tr>
+    <tr><td>Brute force</td><td>Login throttling</td><td>Failure counter and delay after five attempts.</td></tr>
+    <tr><td>Session hijacking</td><td>Hardened cookies</td><td>HttpOnly, SameSite, periodic ID regeneration, idle timeout.</td></tr>
+    <tr><td>Unauthorised access</td><td>Authentication and roles</td><td>Login gate on every page; admin-only users/settings and delete actions.</td></tr>
+    <tr><td>Direct file access</td><td>Web-root isolation</td><td>Only <code>public/</code> is served; <code>src/</code>, <code>views/</code>, <code>data/</code> are outside the root and denied by <code>.htaccess</code>.</td></tr>
+    <tr><td>MIME sniffing / clickjacking</td><td>Security headers</td><td>nosniff, frame options, referrer policy, permissions policy.</td></tr>
+    <tr><td>Repudiation</td><td>Audit trail</td><td>Activity log records login, CRUD, status and settings changes with user and timestamp.</td></tr>
+    <tr><td>Database over-privilege</td><td>Least privilege</td><td>Dedicated MySQL user granted only on <code>tailor_db</code>.</td></tr>
+  </table>
+
+  <div class="callout warn">
+    <strong>Operational security note.</strong> The default account is <code>admin / admin123</code>.
+    It must be changed immediately after installation. Production deployments should use HTTPS and
+    regular database backups. Credentials should be stored in <code>data/config.local.php</code>
+    (outside the web root) or environment variables, not committed to source control.
+  </div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="section">
+  <h2>10. System Architecture and Deployment</h2>
+
+  <h3>10.1 Logical Architecture</h3>
+  <p>The request flow is:</p>
+  <p class="mono" style="font-size:9pt;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:8pt;">
+    Browser → Web server (Apache/nginx) → public/index.php → route whitelist → pages.php controller
+    → repo.php data layer → PDO → MySQL / SQLite → views/*.php → HTML response
+  </p>
+
+  <h3>10.2 Directory Structure</h3>
+  <table>
+    <tr><th>Path</th><th>Purpose</th></tr>
+    <tr><td><code>public/</code></td><td>Web root: front controller, assets, local Font Awesome, router for PHP built-in server.</td></tr>
+    <tr><td><code>src/</code></td><td>Bootstrap, config, helpers, database schema, fields catalogue, repository, auth, controllers.</td></tr>
+    <tr><td><code>views/</code></td><td>Layout, dashboard, customers, measurements, orders, users, settings and print templates.</td></tr>
+    <tr><td><code>data/</code></td><td>Runtime data: SQLite fallback, protected config, .htaccess denial.</td></tr>
+    <tr><td><code>deploy/</code></td><td>nginx example and one-command install script.</td></tr>
+    <tr><td><code>docs/</code></td><td>This SRS, screenshots and project documentation.</td></tr>
+  </table>
+
+  <h3>10.3 Local Deployment (XAMPP)</h3>
+  <ol>
+    <li>Copy the project to <code>C:\xampp\htdocs\tailor</code>.</li>
+    <li>Start Apache and MySQL in the XAMPP Control Panel.</li>
+    <li>Open <code>http://localhost/tailor/public/</code>.</li>
+    <li>The app creates <code>tailor_db</code>, tables and demo data automatically.</li>
+    <li>Log in with <code>admin / admin123</code> and change the password.</li>
+  </ol>
+
+  <h3>10.4 VPS Deployment (nginx + PHP-FPM + MySQL)</h3>
+  <ol>
+    <li>Install <code>git nginx mysql-server php-fpm php-mysql php-cli php-sqlite3</code>.</li>
+    <li>Clone the repository to <code>/var/www/tailor</code>.</li>
+    <li>Create a dedicated MySQL database and user.</li>
+    <li>Create <code>/var/www/tailor/data/config.local.php</code> with the database credentials.</li>
+    <li>Point the nginx server block root to <code>/var/www/tailor/public</code> and pass PHP to the PHP-FPM socket.</li>
+    <li>Set ownership to <code>www-data</code>, make <code>data/</code> writable, reload nginx and PHP-FPM.</li>
+    <li>Verify with <code>curl -I http://127.0.0.1/</code> and open the public IP.</li>
+  </ol>
+
+  <div class="callout info">
+    <strong>Current deployment status.</strong> The application is fully working on localhost/XAMPP.
+    The VPS at <code>http://139.162.48.182/</code> currently returns the default nginx 404 page
+    because the site block and application files have not yet been applied on that server. The
+    repository includes <code>deploy/install-nginx.sh</code> and <code>deploy/nginx.conf.example</code>
+    to complete this step.
+  </div>
+
+  <h3>10.5 Configuration Matrix</h3>
+  <table>
+    <tr><th>Setting</th><th>Default</th><th>Override</th></tr>
+    <tr><td>Database driver</td><td><code>mysql</code></td><td><code>TAILOR_DB_DRIVER=sqlite</code></td></tr>
+    <tr><td>DB host / port</td><td><code>127.0.0.1:3306</code></td><td><code>TAILOR_DB_HOST</code>, <code>TAILOR_DB_PORT</code></td></tr>
+    <tr><td>DB name</td><td><code>tailor_db</code></td><td><code>TAILOR_DB_NAME</code></td></tr>
+    <tr><td>DB user / password</td><td><code>root</code> / empty (local only)</td><td><code>TAILOR_DB_USER</code>, <code>TAILOR_DB_PASS</code>, or <code>data/config.local.php</code></td></tr>
+    <tr><td>Shop name</td><td>My Tailor Shop</td><td>Settings page</td></tr>
+    <tr><td>Order prefix</td><td>ORD</td><td>Settings page</td></tr>
+  </table>
+</section>
+
+<!-- ================= 11 ================= -->
+<section class="section">
+  <h2>11. Testing and Acceptance Criteria</h2>
+
+  <h3>11.1 Test Approach</h3>
+  <ul>
+    <li><strong>Static checks:</strong> <code>php -l</code> on every PHP file.</li>
+    <li><strong>HTTP smoke tests:</strong> authenticated cURL scripts exercising real MySQL CRUD flows.</li>
+    <li><strong>Security tests:</strong> unauthenticated access, CSRF rejection, SQL-injection search, duplicate prevention.</li>
+    <li><strong>Database relationship tests:</strong> cascade delete and measurement/order joins.</li>
+    <li><strong>UI verification:</strong> browser screenshots of all key pages.</li>
+  </ul>
+
+  <h3>11.2 Test Environment</h3>
+  <table>
+    <tr><th>Item</th><th>Value</th></tr>
+    <tr><td>Web server</td><td>Apache 2.4.58 (XAMPP) on Windows</td></tr>
+    <tr><td>PHP</td><td>8.2.12</td></tr>
+    <tr><td>Database</td><td>MariaDB 10.4.32 (<code>tailor_db</code>)</td></tr>
+    <tr><td>URL</td><td><code>http://localhost/tailor/public/</code></td></tr>
+    <tr><td>Browser automation</td><td>Chrome headless via Playwright for screenshots</td></tr>
+  </table>
+
+  <h3>11.3 Test Results</h3>
+  <div class="grid2">
+    <div class="kpi"><b>41 / 41</b>Customer + measurement checks passed</div>
+    <div class="kpi"><b>16 / 16</b>Orders + settings + users checks passed</div>
+    <div class="kpi"><b>100%</b>PHP files passed <code>php -l</code></div>
+    <div class="kpi"><b>0</b>PHP warnings/errors in smoke runs</div>
+  </div>
+
+  <table>
+    <tr><th>Test area</th><th>Cases</th><th>Result</th></tr>
+    <tr><td>Authentication</td><td>Unauthenticated redirect, login, session, CSRF 419</td><td>Pass</td></tr>
+    <tr><td>Customer CRUD</td><td>Create, read, search by mobile, update, duplicate rejection, delete + cascade</td><td>Pass</td></tr>
+    <tr><td>Customer profile</td><td>Registration date, email, four navigation buttons</td><td>Pass</td></tr>
+    <tr><td>Measurement form</td><td>Both methods, cm/in, Bicep, Knee, Sleeve Opening fields</td><td>Pass</td></tr>
+    <tr><td>Body measurement</td><td>Save, ease recorded, edit, history, print slip</td><td>Pass</td></tr>
+    <tr><td>Existing suit</td><td>Save, cm unit, ease stored empty, history label, print</td><td>Pass</td></tr>
+    <tr><td>Orders</td><td>Create, detail, status update, print job card</td><td>Pass</td></tr>
+    <tr><td>Settings</td><td>MySQL upsert, read-back verification</td><td>Pass</td></tr>
+    <tr><td>Users</td><td>Create, list, delete</td><td>Pass</td></tr>
+    <tr><td>SQL injection</td><td>Search with <code>' OR 1=1--</code></td><td>Pass (safe)</td></tr>
+  </table>
+
+  <h3>11.4 Acceptance Criteria</h3>
+  <ul class="checklist">
+    <li>Customer registration, listing, search, edit, delete and profile work against the database.</li>
+    <li>Profile shows registration date, contact information, measurements and orders.</li>
+    <li>Add Measurement opens the form with the correct customer pre-selected.</li>
+    <li>Both measurement methods are available and save correctly.</li>
+    <li>All Kameez and Shalwar fields are present.</li>
+    <li>Inches and centimeters, fitting, ease and notes are supported.</li>
+    <li>Multiple measurement profiles and history are available.</li>
+    <li>No automatic ease is applied to existing stitched suit measurements.</li>
+    <li>Orders, payments, status updates and printable slips work.</li>
+    <li>Validation, duplicate prevention, CSRF, XSS and SQL-injection protections are active.</li>
+    <li>Customer → measurement and customer → order relationships are enforced.</li>
+  </ul>
+</section>
+
+<!-- ================= 12 SCREENSHOTS ================= -->
+<section class="section">
+  <h2>12. Screenshots</h2>
+  <p>The following screenshots were captured from the running application at
+    <code>http://localhost/tailor/public/</code> using Chrome headless automation.</p>
+
+  <figure>
+    <img src="screenshots/01-login.png" alt="Login page">
+    <figcaption>Figure 1 — Secure login page with shop branding and default-credential hint.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/02-dashboard.png" alt="Dashboard">
+    <figcaption>Figure 2 — Dashboard: KPI cards, overdue orders, monthly financial summary, recent activity and latest orders.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/03-customers-list.png" alt="Customer list">
+    <figcaption>Figure 3 — Customer listing with live search and per-row profile/order/edit actions.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/04-customer-profile.png" alt="Customer profile">
+    <figcaption>Figure 4 — Customer profile: registration date, contact details, navigation buttons, measurement history and orders.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/05-customer-form.png" alt="Customer registration form">
+    <figcaption>Figure 5 — Customer registration/edit form with name, phone, email, gender, address and notes.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/06-measurement-form.png" alt="Measurement form">
+    <figcaption>Figure 6 — Measurement form: Body / Existing Suit methods, unit, fitting, ease, Kameez and Shalwar field groups.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/07-measurement-history.png" alt="Measurement history">
+    <figcaption>Figure 7 — Measurement history with method, unit, fitting, ease, saved date, print, edit, copy and delete actions.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/08-orders-list.png" alt="Orders list">
+    <figcaption>Figure 8 — Orders/jobs list with status, due date, balance and filters.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/09-order-detail.png" alt="Order detail">
+    <figcaption>Figure 9 — Order detail: customer, dates, status pipeline, payment summary and linked measurement.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/10-measurement-slip.png" alt="Measurement slip">
+    <figcaption>Figure 10 — Printable A4 measurement slip with method, unit, fitting, ease and all recorded values.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/11-job-card.png" alt="Job card">
+    <figcaption>Figure 11 — Printable job card / delivery slip with order, customer, payment, measurements and signatures.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/12-users.png" alt="Users">
+    <figcaption>Figure 12 — User management: roles, active status, password change and delete.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/13-settings.png" alt="Settings">
+    <figcaption>Figure 13 — Shop settings: name, tagline, address, phone, currency, default ease and order prefix.</figcaption>
+  </figure>
+</section>
+
+<!-- ================= 13 ================= -->
+<section class="section">
+  <h2>13. Future Enhancements</h2>
+  <ul>
+    <li>SMS/WhatsApp notifications for order readiness and delivery reminders.</li>
+    <li>Customer self-service portal to view measurements and order status.</li>
+    <li>Online payments and receipts.</li>
+    <li>Multi-branch support with branch-wise users, orders and reports.</li>
+    <li>Inventory for fabric, buttons, threads and accessories.</li>
+    <li>Export reports to Excel/PDF and advanced date-range analytics.</li>
+    <li>Urdu/English localization with RTL support.</li>
+    <li>REST API and mobile app for tailors on the shop floor.</li>
+    <li>Barcode/QR labels for order tracking.</li>
+    <li>Automated database backups and restore wizard.</li>
+    <li>Two-factor authentication for administrator accounts.</li>
+    <li>Photo attachments for fabric, design references and finished garments.</li>
+  </ul>
+</section>
+
+<!-- ================= APPENDIX A ================= -->
+<section class="section">
+  <h2>Appendix A — Measurement Field Catalogue</h2>
+  <p>All numeric fields accept whole numbers, decimals or fractions. The unit is selected per
+    profile (inches or centimeters).</p>
+
+  <h3>A.1 Kameez / Shirt — 15 fields</h3>
+  <table>
+    <tr><th>#</th><th>Field</th><th>Description</th></tr>
+    <tr><td>1</td><td>Length</td><td>Shoulder seam to hem.</td></tr>
+    <tr><td>2</td><td>Shoulder (Teera)</td><td>One shoulder seam to the other.</td></tr>
+    <tr><td>3</td><td>Chest</td><td>Armpit to armpit.</td></tr>
+    <tr><td>4</td><td>Waist</td><td>Narrowest part of the body / shirt.</td></tr>
+    <tr><td>5</td><td>Hip</td><td>Widest part of the body / shirt.</td></tr>
+    <tr><td>6</td><td>Daman</td><td>Full hem width, corner to corner.</td></tr>
+    <tr><td>7</td><td>Sleeve Length</td><td>Shoulder seam to cuff.</td></tr>
+    <tr><td>8</td><td>Sleeve Opening</td><td>Sleeve cuff opening.</td></tr>
+    <tr><td>9</td><td>Armhole</td><td>Around the armhole seam.</td></tr>
+    <tr><td>10</td><td>Bicep</td><td>Around the upper arm.</td></tr>
+    <tr><td>11</td><td>Neck Width</td><td>Front neck opening.</td></tr>
+    <tr><td>12</td><td>Front Neck Depth</td><td>Below the shoulder seam.</td></tr>
+    <tr><td>13</td><td>Back Neck Depth</td><td>Back neckline.</td></tr>
+    <tr><td>14</td><td>Collar Size</td><td>Band or collar size.</td></tr>
+    <tr><td>15</td><td>Side Slit / Chaak</td><td>Hip seam to slit end.</td></tr>
+  </table>
+
+  <h3>A.2 Shalwar / Trouser — 7 fields</h3>
+  <table>
+    <tr><th>#</th><th>Field</th><th>Description</th></tr>
+    <tr><td>1</td><td>Length</td><td>Waistband to bottom hem.</td></tr>
+    <tr><td>2</td><td>Waist</td><td>Waistband / belt round.</td></tr>
+    <tr><td>3</td><td>Paincha</td><td>Bottom opening width.</td></tr>
+    <tr><td>4</td><td>Aasan / Crotch</td><td>Belt to the centre crotch seam.</td></tr>
+    <tr><td>5</td><td>Thigh</td><td>Width at the thigh.</td></tr>
+    <tr><td>6</td><td>Knee</td><td>Width at the knee.</td></tr>
+    <tr><td>7</td><td>Hip / Seat</td><td>Hip or seat width.</td></tr>
+  </table>
+
+  <h3>A.3 Style / Notes</h3>
+  <table>
+    <tr><th>Field</th><th>Description</th></tr>
+    <tr><td>Style Instructions</td><td>Neckline, pockets, pleats, embroidery, etc.</td></tr>
+    <tr><td>Fabric</td><td>Lawn, cotton, linen, etc.</td></tr>
+    <tr><td>Any Other Measurement / Note</td><td>Any additional instruction or value.</td></tr>
+  </table>
+
+  <div class="callout warn">
+    <strong>Ease rule.</strong> For Body Measurement, the user records a custom ease allowance
+    (for example <code>+3</code>). The system stores this value as a note and does not silently
+    modify any measurement. For Existing Stitched Suit Measurement, the ease field is not applied
+    and is stored empty.
+  </div>
+</section>
+
+<!-- ================= APPENDIX B ================= -->
+<section class="section">
+  <h2>Appendix B — Order Types and Statuses</h2>
+
+  <h3>B.1 Order Types</h3>
+  <ul>
+    <li>Shalwar Kameez (2 pc)</li>
+    <li>3 pc Suit (Shirt + Shalwar + Waistcoat)</li>
+    <li>Shirt only</li>
+    <li>Shalwar / Trouser only</li>
+    <li>Shirt + Trouser</li>
+    <li>Kurta / Tunic</li>
+    <li>Waistcoat</li>
+    <li>Alteration / Repair</li>
+    <li>Other</li>
+  </ul>
+
+  <h3>B.2 Status Pipeline</h3>
+  <table>
+    <tr><th>Status</th><th>Meaning</th></tr>
+    <tr><td>Pending</td><td>Order received but work not started.</td></tr>
+    <tr><td>Cutting</td><td>Fabric is being cut.</td></tr>
+    <tr><td>Stitching</td><td>Garment is being stitched.</td></tr>
+    <tr><td>Ready</td><td>Garment is ready for delivery.</td></tr>
+    <tr><td>Delivered</td><td>Garment handed to the customer.</td></tr>
+    <tr><td>Cancelled</td><td>Order cancelled; excluded from open/overdue counts.</td></tr>
+  </table>
+</section>
+
+<!-- ================= APPENDIX C ================= -->
+<section class="section">
+  <h2>Appendix C — Route Map</h2>
+  <p>The front controller accepts only whitelisted <code>?page=</code> values. Unknown values return
+    HTTP 404 and fall back to the dashboard.</p>
+  <table>
+    <tr><th>Page parameter</th><th>Purpose</th><th>Method</th></tr>
+    <tr><td><code>login</code></td><td>Login form and authentication</td><td>GET / POST</td></tr>
+    <tr><td><code>logout</code></td><td>Destroy session</td><td>GET</td></tr>
+    <tr><td><code>dashboard</code></td><td>KPIs, finance, activity, latest orders</td><td>GET</td></tr>
+    <tr><td><code>customers</code></td><td>Customer listing and search</td><td>GET</td></tr>
+    <tr><td><code>customer</code></td><td>Customer profile</td><td>GET</td></tr>
+    <tr><td><code>customer_new</code></td><td>Registration form</td><td>GET</td></tr>
+    <tr><td><code>customer_edit</code></td><td>Edit form</td><td>GET</td></tr>
+    <tr><td><code>customer_save</code></td><td>Create/update customer</td><td>POST</td></tr>
+    <tr><td><code>customer_delete</code></td><td>Delete customer (admin)</td><td>POST</td></tr>
+    <tr><td><code>measurement_new</code></td><td>New measurement form</td><td>GET</td></tr>
+    <tr><td><code>measurement_edit</code></td><td>Edit measurement form</td><td>GET</td></tr>
+    <tr><td><code>measurement_save</code></td><td>Create/update measurement</td><td>POST</td></tr>
+    <tr><td><code>measurement_delete</code></td><td>Delete measurement (admin)</td><td>POST</td></tr>
+    <tr><td><code>measurement_history</code></td><td>Measurement history per customer</td><td>GET</td></tr>
+    <tr><td><code>measurement_print</code></td><td>Printable measurement slip</td><td>GET</td></tr>
+    <tr><td><code>orders</code></td><td>Order listing and filters</td><td>GET</td></tr>
+    <tr><td><code>order</code></td><td>Order detail</td><td>GET</td></tr>
+    <tr><td><code>order_new</code></td><td>New order form</td><td>GET</td></tr>
+    <tr><td><code>order_edit</code></td><td>Edit order form</td><td>GET</td></tr>
+    <tr><td><code>order_save</code></td><td>Create/update order</td><td>POST</td></tr>
+    <tr><td><code>order_status</code></td><td>Update status</td><td>POST</td></tr>
+    <tr><td><code>order_delete</code></td><td>Delete order (admin)</td><td>POST</td></tr>
+    <tr><td><code>order_print</code></td><td>Printable job card</td><td>GET</td></tr>
+    <tr><td><code>users</code></td><td>User management (admin)</td><td>GET / POST</td></tr>
+    <tr><td><code>settings</code></td><td>Shop settings (admin)</td><td>GET / POST</td></tr>
+  </table>
+</section>
+
+<!-- ================= APPENDIX D ================= -->
+<section class="section">
+  <h2>Appendix D — Glossary</h2>
+  <table>
+    <tr><th>Term</th><th>Definition</th></tr>
+    <tr><td>A4</td><td>Standard paper size 210 × 297 mm used for slips.</td></tr>
+    <tr><td>bcrypt</td><td>Adaptive password hashing algorithm used by <code>password_hash()</code>.</td></tr>
+    <tr><td>CSRF</td><td>Cross-Site Request Forgery; mitigated with a per-session token.</td></tr>
+    <tr><td>JSON</td><td>JavaScript Object Notation; stores measurement key/value pairs.</td></tr>
+    <tr><td>PDO</td><td>PHP Data Objects; database abstraction with prepared statements.</td></tr>
+    <tr><td>PHP-FPM</td><td>FastCGI Process Manager used with nginx.</td></tr>
+    <tr><td>Prepared statement</td><td>SQL template with bound parameters; prevents injection.</td></tr>
+    <tr><td>Session</td><td>Server-side state tied to a browser cookie.</td></tr>
+    <tr><td>XSS</td><td>Cross-Site Scripting; mitigated by escaping output.</td></tr>
+  </table>
+
+  <h3>Document End</h3>
+  <p class="small">TailorPro SRS v1.0 — prepared 28 November 2026. For the latest source code,
+    deployment scripts and updates, see the project repository.</p>
+  <div class="footer-note">
+    Repository: github.com/Muhammadumairtanveerahmed/Tailor-Management-Measurement-System ·
+    Local URL: http://localhost/tailor/public/ · Default login: admin / admin123 (change immediately).
+  </div>
+</section>
+
+</body>
+</html>
