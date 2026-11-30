@@ -76,13 +76,13 @@
   </div>
   <div class="meta">
     <table>
-      <tr><td>Document version</td><td>1.1 (Final)</td></tr>
+      <tr><td>Document version</td><td>1.2 (Final)</td></tr>
       <tr><td>Project version</td><td>1.3.0</td></tr>
       <tr><td>Date</td><td>30 November 2026</td></tr>
       <tr><td>Prepared by</td><td>Muhammad Umair</td></tr>
       <tr><td>Technology</td><td>PHP 8 + PDO + MySQL/MariaDB + HTML/CSS/JS</td></tr>
       <tr><td>Repository</td><td>github.com/Muhammadumairtanveerahmed/Tailor-Management-Measurement-System</td></tr>
-      <tr><td>Status</td><td>All modules implemented; UI, security hardening and theme verified</td></tr>
+      <tr><td>Status</td><td>All modules implemented; security hardening and light/dark theme documented</td></tr>
     </table>
   </div>
   <div class="footer">Confidential — prepared for project documentation and academic submission.</div>
@@ -148,6 +148,8 @@
     <li>Payments, balances and monthly financial summaries.</li>
     <li>Users, roles, shop settings, activity log and security controls.</li>
     <li>Deployment on XAMPP (Windows) and on a Linux VPS with nginx + PHP-FPM + MySQL.</li>
+    <li>Hardened security controls: strict CSP, POST-only state changes, throttled login and forced password change.</li>
+    <li>Light and dark appearance with a saved preference and operating-system fallback; printed slips always stay light.</li>
   </ul>
   <p><strong>Out of scope for version 1.3:</strong> online customer self-service portal, SMS/WhatsApp
     gateway, online card payments, multi-branch accounting, native mobile apps and barcode/RFID hardware.</p>
@@ -217,6 +219,8 @@
     <li><strong>Dashboard:</strong> operational and financial KPIs, overdue orders, recent activity.</li>
     <li><strong>Administration:</strong> users, roles, shop settings, order prefix, activity log.</li>
     <li><strong>Security:</strong> bcrypt, CSRF, XSS escaping, SQL-injection protection, headers, protected folders.</li>
+    <li><strong>Security hardening:</strong> strict CSP with no inline JavaScript, POST-only delete/status routes, login throttling, temporary-password enforcement and safe redirects.</li>
+    <li><strong>Appearance:</strong> light/dark toggle on the login screen and top bar, persisted preference, OS theme fallback and light-only print output.</li>
   </ul>
 
   <h3>2.3 User Classes and Characteristics</h3>
@@ -275,6 +279,9 @@
     <tr><td>FR-AUTH-04</td><td>Every page except login shall require an authenticated session.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
     <tr><td>FR-AUTH-05</td><td>Sessions shall use HttpOnly and SameSite cookies, periodic ID regeneration and an idle timeout.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
     <tr><td>FR-AUTH-06</td><td>Logout shall destroy the session and redirect to the login page.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-AUTH-07</td><td>An account flagged with a temporary password shall be restricted to the Change Password page until the password is replaced.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-AUTH-08</td><td>New passwords shall contain at least 10 characters with uppercase, lowercase and a number.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-AUTH-09</td><td>Redirect targets supplied by the browser shall be restricted to the same origin.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
   </table>
 
   <h3>3.2 Customer Management</h3>
@@ -350,7 +357,7 @@
     <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
     <tr><td>FR-ADM-01</td><td>Administrators shall create, edit, enable/disable and delete users.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
     <tr><td>FR-ADM-02</td><td>Usernames shall be unique, 3–30 characters using letters, digits, underscore, dot or hyphen.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
-    <tr><td>FR-ADM-03</td><td>Passwords shall be at least 8 characters.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-ADM-03</td><td>Passwords shall be at least 10 characters with uppercase, lowercase and a number.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
     <tr><td>FR-ADM-04</td><td>Administrators shall configure shop name, tagline, address, phone, currency, default ease and order prefix.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
     <tr><td>FR-ADM-05</td><td>The system shall write an activity log for login, customer, measurement, order, user and settings changes.</td><td><span class="badge should">Should</span></td><td>Implemented / Tested</td></tr>
     <tr><td>FR-ADM-06</td><td>Only administrators shall access Users and Settings pages.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
@@ -363,6 +370,28 @@
     <tr><td>FR-PRN-02</td><td>Print pages shall show the shop name, tagline, address and phone from settings.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
     <tr><td>FR-PRN-03</td><td>Measurement slips shall show method, unit, fitting, ease and all recorded values.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
     <tr><td>FR-PRN-04</td><td>Job cards shall show order number, customer, dates, status, payment, balance, measurements and signature lines.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+  </table>
+
+  <h3>3.9 Appearance and Themes</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-UI-01</td><td>A theme toggle shall be available on the login screen and on the application top bar.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-UI-02</td><td>The selected theme shall be stored in <code>localStorage</code> under the key <code>tailor-theme</code> and restored after reload.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-UI-03</td><td>On the first visit with no saved preference, the application shall follow <code>prefers-color-scheme</code>.</td><td><span class="badge should">Should</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-UI-04</td><td>The theme shall be applied by <code>theme-init.js</code> before CSS loads to avoid a flash of the wrong theme.</td><td><span class="badge should">Should</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-UI-05</td><td>Print views shall always render in light mode regardless of the saved theme.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-UI-06</td><td>The interface shall remain professional English-only with locally bundled Font Awesome icons and a responsive mobile layout.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+  </table>
+
+  <h3>3.10 Security Controls</h3>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr>
+    <tr><td>FR-SEC-01</td><td>Every POST request shall carry a CSRF token; a mismatch shall return HTTP 419.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-SEC-02</td><td>Delete and order-status changes shall accept POST only; GET requests shall return HTTP 405.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-SEC-03</td><td>The page shall enforce a strict Content Security Policy with <code>script-src 'self'</code> and no inline handlers.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-SEC-04</td><td>Responses shall send <code>Cache-Control: no-store</code> and HSTS when HTTPS is used.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-SEC-05</td><td>Sensitive folders shall be outside the web root and denied by Apache/nginx rules.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
+    <tr><td>FR-SEC-06</td><td>The installer shall generate a strong initial admin password and never embed an SSH key or display credentials on the login page.</td><td><span class="badge must">Must</span></td><td>Implemented / Tested</td></tr>
   </table>
 </section>
 
@@ -378,6 +407,7 @@
     <li>Flash messages use success, warning and danger styles; inline validation errors appear under fields.</li>
     <li>Measurement form provides method cards, unit selector, fitting selector, ease box and grouped Kameez/Shalwar sections.</li>
     <li>Printable pages hide navigation and use a clean A4 layout with signature lines.</li>
+    <li>A light/dark toggle changes the whole application instantly; the choice survives reload and print slips ignore it.</li>
   </ul>
 
   <h3>4.2 Hardware Interfaces</h3>
@@ -424,6 +454,11 @@
     <li>NFR-SEC-05: Login shall be throttled after repeated failures; sessions shall expire after inactivity.</li>
     <li>NFR-SEC-06: Only <code>public/</code> shall be web-accessible; sensitive folders shall be protected.</li>
     <li>NFR-SEC-07: Security headers shall include nosniff, frame options, referrer policy and permissions policy.</li>
+    <li>NFR-SEC-08: A strict CSP shall permit scripts only from the application origin; no inline JavaScript shall be used.</li>
+    <li>NFR-SEC-09: Destructive routes shall be POST-only and return HTTP 405 for GET.</li>
+    <li>NFR-SEC-10: Temporary passwords shall be replaced before any other page is accessible.</li>
+    <li>NFR-SEC-11: Redirect targets shall be validated as same-origin paths.</li>
+    <li>NFR-SEC-12: All application responses shall be marked <code>no-store</code>; HTTPS responses shall send HSTS.</li>
   </ul>
 
   <h3>5.3 Usability</h3>
@@ -452,6 +487,15 @@
   <ul>
     <li>MySQL backups via <code>mysqldump</code>; SQLite fallback backup by copying <code>data/tailor.sqlite</code>.</li>
     <li>Restoring the database shall restore customers, measurements, orders and payments.</li>
+  </ul>
+
+  <h3>5.7 Appearance and Accessibility</h3>
+  <ul>
+    <li>NFR-UI-01: The saved theme shall be applied before first paint so no wrong-theme flash is visible.</li>
+    <li>NFR-UI-02: Theme switching shall work on login and authenticated screens without a page reload.</li>
+    <li>NFR-UI-03: Print output shall use a fixed light palette for reliable A4 printing.</li>
+    <li>NFR-UI-04: The layout shall collapse gracefully on phones and tablets while keeping all actions reachable.</li>
+    <li>NFR-UI-05: All text and messages shall be in English; icons shall come from the local Font Awesome bundle.</li>
   </ul>
 </section>
 
@@ -687,6 +731,27 @@
     <tr><td>Database over-privilege</td><td>Least privilege</td><td>Dedicated MySQL user granted only on <code>tailor_db</code>.</td></tr>
   </table>
 
+  <h3>9.1 Response Header Policy</h3>
+  <table>
+    <tr><th>Header / directive</th><th>Value used by the application</th></tr>
+    <tr><td><code>Content-Security-Policy</code></td><td><code>default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'</code></td></tr>
+    <tr><td><code>Cache-Control</code></td><td><code>no-store, no-cache, must-revalidate, max-age=0</code></td></tr>
+    <tr><td><code>X-Content-Type-Options</code></td><td><code>nosniff</code></td></tr>
+    <tr><td><code>X-Frame-Options</code></td><td><code>DENY</code> (with CSP <code>frame-ancestors 'none'</code>)</td></tr>
+    <tr><td><code>Referrer-Policy</code></td><td><code>same-origin</code></td></tr>
+    <tr><td><code>Permissions-Policy</code></td><td><code>geolocation=(), microphone=(), camera=(), payment=(), usb=()</code></td></tr>
+    <tr><td><code>Strict-Transport-Security</code></td><td>Sent only when the request arrives over HTTPS.</td></tr>
+  </table>
+
+  <h3>9.2 Secure Password Lifecycle</h3>
+  <ol>
+    <li>The installer, environment variable or protected local config supplies the initial admin password; no default credential is printed on the login page.</li>
+    <li>The first successful login redirects to Change Password while other pages stay blocked.</li>
+    <li>New passwords are validated for length, uppercase, lowercase and a number, then stored as bcrypt hashes.</li>
+    <li>Passwords created for other users are marked temporary and must be changed by that user at the next login.</li>
+    <li>Successful authentication regenerates the session ID and rotates the CSRF token.</li>
+  </ol>
+
   <div class="callout warn">
     <strong>Operational security note.</strong> The initial admin password comes from
     <code>TAILOR_ADMIN_PASSWORD</code>, the <code>admin_password</code> key in
@@ -704,8 +769,8 @@
   <h3>10.1 Logical Architecture</h3>
   <p>The request flow is:</p>
   <p class="mono" style="font-size:9pt;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:8pt;">
-    Browser → Web server (Apache/nginx) → public/index.php → route whitelist → pages.php controller
-    → repo.php data layer → PDO → MySQL / SQLite → views/*.php → HTML response
+    Browser → Web server (Apache/nginx) → public/index.php → route whitelist → src/Http/pages.php
+    → src/Domain/repo.php → src/Core/database.php → PDO → MySQL / SQLite → views/*.php → HTML response
   </p>
 
   <h3>10.2 Directory Structure</h3>
@@ -790,6 +855,8 @@
     <div class="kpi"><b>16 / 16</b>Orders + settings + users checks passed</div>
     <div class="kpi"><b>100%</b>PHP files passed <code>php -l</code></div>
     <div class="kpi"><b>0</b>PHP warnings/errors in smoke runs</div>
+    <div class="kpi"><b>0</b>Inline JavaScript handlers in production views</div>
+    <div class="kpi"><b>13</b>Security and theme checks passed</div>
   </div>
 
   <table>
@@ -797,6 +864,9 @@
     <tr><td>Authentication</td><td>Unauthenticated redirect, login, session, CSRF 419, throttling, forced password change</td><td>Pass</td></tr>
     <tr><td>Security headers</td><td>Strict CSP, no inline handlers, no-store, GET delete 405, safe redirects</td><td>Pass</td></tr>
     <tr><td>Theme and print</td><td>Light/dark persistence, OS fallback, light-only print slips</td><td>Pass</td></tr>
+    <tr><td>Content Security Policy</td><td>No console violations; scripts loaded only from <code>self</code></td><td>Pass</td></tr>
+    <tr><td>Password lifecycle</td><td>Temporary password gate, 10-character policy, bcrypt, session rotation</td><td>Pass</td></tr>
+    <tr><td>Mobile layout</td><td>Sidebar collapse, theme toggle and forms on phone viewport</td><td>Pass</td></tr>
     <tr><td>Customer CRUD</td><td>Create, read, search by mobile, update, duplicate rejection, delete + cascade</td><td>Pass</td></tr>
     <tr><td>Customer profile</td><td>Registration date, email, four navigation buttons</td><td>Pass</td></tr>
     <tr><td>Measurement form</td><td>Both methods, cm/in, Bicep, Knee, Sleeve Opening fields</td><td>Pass</td></tr>
@@ -821,6 +891,8 @@
     <li>Orders, payments, status updates and printable slips work.</li>
     <li>Validation, duplicate prevention, CSRF, XSS, SQL-injection, CSP and POST-only protections are active.</li>
     <li>Temporary passwords force a change before any other page is accessible.</li>
+    <li>Theme selection persists across reloads, follows the OS when unset, and print slips stay light.</li>
+    <li>Delete/status routes reject GET, CSRF mismatches return 419 and redirects stay on the same origin.</li>
     <li>Customer → measurement and customer → order relationships are enforced.</li>
   </ul>
 </section>
@@ -894,6 +966,16 @@
   <figure>
     <img src="screenshots/13-settings.png" alt="Settings">
     <figcaption>Figure 13 — Shop settings: name, tagline, address, phone, currency, default ease and order prefix.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/14-dark-login.png" alt="Dark mode login">
+    <figcaption>Figure 14 — Login screen in dark mode with the theme toggle and no credential hint.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/15-dark-dashboard.png" alt="Dark mode dashboard">
+    <figcaption>Figure 15 — Dashboard in dark mode; the same preference is used on every application page.</figcaption>
   </figure>
 </section>
 
@@ -1051,7 +1133,7 @@
   </table>
 
   <h3>Document End</h3>
-  <p class="small">TailorPro SRS v1.1 — prepared 30 November 2026. For the latest source code,
+  <p class="small">TailorPro SRS v1.2 — prepared 30 November 2026. For the latest source code,
     deployment scripts and updates, see the project repository.</p>
   <div class="footer-note">
     Repository: github.com/Muhammadumairtanveerahmed/Tailor-Management-Measurement-System ·
