@@ -41,6 +41,19 @@ $initial = strtoupper(substr($u['name'] ?: $u['username'], 0, 1));
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin">
 <title><?= e($title ?? 'Dashboard') ?> · <?= e($s['shop_name'] ?? 'TailorPro') ?></title>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('tailor-theme');
+    if (saved !== 'light' && saved !== 'dark') {
+      saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
 <link rel="stylesheet" href="assets/vendor/css/all.min.css?v=<?= APP_VERSION ?>">
 <link rel="stylesheet" href="assets/style.css?v=<?= APP_VERSION ?>">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%9C%82</text></svg>">
@@ -89,6 +102,9 @@ $initial = strtoupper(substr($u['name'] ?: $u['username'], 0, 1));
       <button class="icon-btn" id="menuToggle" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
       <div class="crumb"><?= e($title ?? '') ?></div>
       <div class="top-actions">
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+          <i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i>
+        </button>
         <span class="user-chip" title="<?= e($u['name'] ?: $u['username']) ?> (<?= e($u['role']) ?>)">
           <span class="avatar"><?= e($initial) ?></span>
           <span class="user-meta"><strong><?= e($u['name'] ?: $u['username']) ?></strong><small><?= e($u['role']) ?></small></span>

@@ -7,12 +7,28 @@ $s = settings_all();
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Login · <?= e($s['shop_name'] ?? 'TailorPro') ?></title>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('tailor-theme');
+    if (saved !== 'light' && saved !== 'dark') {
+      saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
 <link rel="stylesheet" href="assets/vendor/css/all.min.css?v=<?= APP_VERSION ?>">
 <link rel="stylesheet" href="assets/style.css?v=<?= APP_VERSION ?>">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%9C%82</text></svg>">
 </head>
 <body class="login-page">
 <div class="login-card">
+  <button class="theme-btn login-theme" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+    <i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i>
+  </button>
   <div class="login-brand">
     <span class="brand-mark big"><i class="fa-solid fa-scissors"></i></span>
     <h1><?= e($s['shop_name'] ?? 'TailorPro') ?></h1>
@@ -50,5 +66,6 @@ $s = settings_all();
 
   <p class="login-hint"><i class="fa-solid fa-circle-info"></i> First time? Default: <code>admin / admin123</code> — change the password under <strong>Users</strong> after logging in.</p>
 </div>
+<script src="assets/app.js?v=<?= APP_VERSION ?>"></script>
 </body>
 </html>

@@ -2,6 +2,43 @@
 (function () {
   'use strict';
 
+  /* ---- light / dark theme ---- */
+  var root = document.documentElement;
+  var themeToggle = document.getElementById('themeToggle');
+
+  function currentTheme() {
+    return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function paintThemeToggle() {
+    if (!themeToggle) return;
+    var dark = currentTheme() === 'dark';
+    themeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeToggle.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('tailor-theme', next); } catch (e) {}
+      paintThemeToggle();
+    });
+    paintThemeToggle();
+  }
+
+  if (window.matchMedia) {
+    var scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    var onSchemeChange = function (ev) {
+      try { if (localStorage.getItem('tailor-theme')) return; } catch (e) {}
+      root.setAttribute('data-theme', ev.matches ? 'dark' : 'light');
+      paintThemeToggle();
+    };
+    if (scheme.addEventListener) scheme.addEventListener('change', onSchemeChange);
+    else if (scheme.addListener) scheme.addListener(onSchemeChange);
+  }
+
   /* ---- mobile sidebar ---- */
   var toggle = document.getElementById('menuToggle');
   var sidebar = document.getElementById('sidebar');

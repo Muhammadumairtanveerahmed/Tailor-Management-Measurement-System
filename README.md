@@ -94,6 +94,11 @@ Two methods:
 - Monthly billed / received / outstanding money
 - Latest orders and admin activity log
 
+### Interface
+- Light and dark theme with a one-click toggle in the top bar and on the login screen
+- Preference is saved in the browser and follows the operating system theme on first visit
+- Print pages always stay light for clean paper output
+
 ### Administration
 - **Users**: admin/staff roles, enable/disable, password change (min 8 characters)
 - **Settings**: shop name, tagline, address, phone, currency, order prefix, default ease

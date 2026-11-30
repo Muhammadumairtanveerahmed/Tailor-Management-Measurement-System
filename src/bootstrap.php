@@ -10,7 +10,7 @@ define('SRC_PATH', BASE_PATH . '/src');
 define('VIEW_PATH', BASE_PATH . '/views');
 define('DATA_PATH', BASE_PATH . '/data');
 define('DB_FILE', DATA_PATH . '/tailor.sqlite');
-define('APP_VERSION', '1.1.0');
+define('APP_VERSION', '1.2.0');
 
 $dbConfig = require SRC_PATH . '/config.php';
 define('DB_DRIVER', ($dbConfig['driver'] === 'sqlite') ? 'sqlite' : 'mysql');
