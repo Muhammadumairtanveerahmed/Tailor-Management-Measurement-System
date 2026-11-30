@@ -47,7 +47,7 @@ $hasVal = fn(string $k) => isset($m['data'][$k]) && $m['data'][$k] !== '';
 <div class="screen-bar">
   <span>Measurement Slip — Preview</span>
   <span>
-    <button onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+    <button type="button" data-print><i class="fa-solid fa-print"></i> Print</button>
     <a href="<?= e(url('measurement_edit', ['id' => $m['id']])) ?>"><i class="fa-solid fa-pen"></i> Edit</a>
   </span>
 </div>
@@ -104,5 +104,6 @@ $hasVal = fn(string $k) => isset($m['data'][$k]) && $m['data'][$k] !== '';
     <div class="sign">Tailor Signature</div>
   </div>
 </div>
+<script src="assets/app.js"></script>
 </body>
 </html>

@@ -10,7 +10,6 @@
       &nbsp;·&nbsp; <?= count($measurements) ?> saved profile<?= count($measurements) === 1 ? '' : 's' ?></p>
   </div>
   <div class="head-actions">
-    <a class="btn btn-ghost" href="<?= e(url('customer', ['id' => $customer['id']])) ?>"><i class="fa-solid fa-eye"></i> View Profile</a>
     <a class="btn btn-primary" href="<?= e(url('measurement_new', ['customer_id' => $customer['id']])) ?>"><i class="fa-solid fa-plus"></i> Add Measurement</a>
     <a class="btn btn-ghost" href="<?= e(url('order_new', ['customer_id' => $customer['id']])) ?>"><i class="fa-solid fa-scissors"></i> Create Stitching Order</a>
   </div>
@@ -55,7 +54,7 @@
               <a class="btn btn-sm btn-ghost" href="<?= e(url('measurement_new', ['customer_id' => $customer['id'], 'copy' => $m['id']])) ?>"><i class="fa-solid fa-copy"></i></a>
               <?php if (is_admin()): ?>
                 <form method="post" action="<?= e(url('measurement_delete', ['id' => $m['id']])) ?>" class="inline"
-                      onsubmit="return confirm('Delete this measurement profile?')">
+                      data-confirm="Delete this measurement profile?">
                   <?= csrf_field() ?>
                   <button class="btn btn-sm btn-danger" type="submit"><i class="fa-solid fa-trash"></i></button>
                 </form>

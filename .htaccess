@@ -1,10 +1,13 @@
-# Project root – this folder is NOT the document root.
-# /tailor/  -> redirect into the app (/tailor/public/)
-RewriteEngine On
-RewriteRule ^$ %{REQUEST_URI}public/ [R=307,L]
+# Project root — this folder is NOT the document root on nginx.
+# On Apache/XAMPP, only /tailor/public/ may be reached directly.
+Options -Indexes +FollowSymLinks -ExecCGI
 
-# Everything except /public must stay protected:
-# (src/, views/ and data/ also have their own deny rules)
-<FilesMatch "\.(md|bat|lock|json|conf|properties|sql|zip|log)$">
+RewriteEngine On
+RewriteRule ^$ public/ [R=307,L]
+
+# Deny every path outside the public web root.
+RewriteRule ^(?:src|views|data|deploy|scripts|docs)(?:/|$) - [F,L]
+
+<FilesMatch "\.(md|bat|sh|lock|json|conf|properties|sql|zip|log)$">
     Require all denied
 </FilesMatch>

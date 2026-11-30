@@ -18,7 +18,7 @@ $idx = array_search($o['status'], ORDER_STATUS_STEPS, true);
     <a class="btn btn-ghost" href="<?= e(url('order_edit', ['id' => $o['id']])) ?>"><i class="fa-solid fa-pen"></i> Edit</a>
     <?php if (is_admin()): ?>
       <form method="post" action="<?= e(url('order_delete', ['id' => $o['id']])) ?>" class="inline"
-            onsubmit="return confirm('This order will be deleted. Continue?')">
+            data-confirm="This order will be deleted. Continue?">
         <?= csrf_field() ?><button class="btn btn-sm btn-danger" type="submit"><i class="fa-solid fa-trash"></i></button>
       </form>
     <?php endif; ?>

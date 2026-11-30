@@ -378,7 +378,7 @@ h2 .h-ic { width: 28px; height: 28px; font-size: 13px; }
 .bg-warn { background: #d97706; } .bg-danger { background: #dc2626; }
 .bg-violet { background: #7c3aed; } .bg-teal { background: #0ea5a4; }
 .ic-m { width: 16px; display: inline-block; text-align: center; margin-right: 6px; }
-.ic-success { color: #16a34a; } .ic-danger { color: #dc2626; }
+.ic-success { color: #16a34a; } .ic-danger { color: #dc2626; } .ic-info { color: #2563eb; }
 
 /* stat cards with icon */
 .stat { position: relative; overflow: hidden; padding-top: 16px; }

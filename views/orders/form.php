@@ -34,13 +34,14 @@ $val = static fn(string $k, string $d = '') => e((string) ($order[$k] ?? $d));
           </select>
         </label>
 
-        <label class="field">
-          <span>Pieces (Tukri)</span>
+        <label class="field <?= isset($errors['pieces']) ? 'has-error' : '' ?>">
+          <span>Pieces</span>
           <input type="number" name="pieces" min="1" max="99" value="<?= $val('pieces', '1') ?>">
+          <?php if (isset($errors['pieces'])): ?><small class="err"><?= e($errors['pieces']) ?></small><?php endif; ?>
         </label>
 
         <label class="field">
-          <span>Fabric / Kapra</span>
+          <span>Fabric</span>
           <input type="text" name="fabric" maxlength="80" placeholder="Baith, Lawn, Cotton…" value="<?= $val('fabric') ?>">
         </label>
 
@@ -49,9 +50,10 @@ $val = static fn(string $k, string $d = '') => e((string) ($order[$k] ?? $d));
           <input type="text" name="fabric_qty" maxlength="20" placeholder="3.5 m" value="<?= $val('fabric_qty') ?>">
         </label>
 
-        <label class="field">
+        <label class="field <?= isset($errors['order_date']) ? 'has-error' : '' ?>">
           <span>Order Date</span>
           <input type="date" name="order_date" value="<?= $val('order_date', today()) ?>">
+          <?php if (isset($errors['order_date'])): ?><small class="err"><?= e($errors['order_date']) ?></small><?php endif; ?>
         </label>
 
         <label class="field <?= isset($errors['delivery_date']) ? 'has-error' : '' ?>">
@@ -69,7 +71,7 @@ $val = static fn(string $k, string $d = '') => e((string) ($order[$k] ?? $d));
           </select>
         </label>
 
-        <label class="field">
+        <label class="field <?= isset($errors['measurement_id']) ? 'has-error' : '' ?>">
           <span>Attach Measurement</span>
           <select name="measurement_id">
             <option value="">— No measurement —</option>
@@ -79,6 +81,7 @@ $val = static fn(string $k, string $d = '') => e((string) ($order[$k] ?? $d));
               </option>
             <?php endforeach; ?>
           </select>
+          <?php if (isset($errors['measurement_id'])): ?><small class="err"><?= e($errors['measurement_id']) ?></small><?php endif; ?>
           <small class="hint-small">Attached measurements are printed on the job slip automatically.</small>
         </label>
       </div>
@@ -89,16 +92,17 @@ $val = static fn(string $k, string $d = '') => e((string) ($order[$k] ?? $d));
       <div class="form-grid">
         <label class="field <?= isset($errors['total']) ? 'has-error' : '' ?>">
           <span>Total Amount (<?= e(settings_get('currency_symbol', 'Rs.')) ?>)</span>
-          <input type="number" name="total" min="0" step="1" value="<?= $val('total') ?>"
-                 oninput="updateDue()">
+          <input type="number" name="total" min="0" step="1" value="<?= $val('total') ?>">
+          <?php if (isset($errors['total'])): ?><small class="err"><?= e($errors['total']) ?></small><?php endif; ?>
         </label>
-        <label class="field">
+        <label class="field <?= isset($errors['paid']) ? 'has-error' : '' ?>">
           <span>Advance / Received</span>
-          <input type="number" name="paid" min="0" step="1" value="<?= $val('paid') ?>" oninput="updateDue()">
+          <input type="number" name="paid" min="0" step="1" value="<?= $val('paid') ?>">
+          <?php if (isset($errors['paid'])): ?><small class="err"><?= e($errors['paid']) ?></small><?php endif; ?>
         </label>
         <div class="field field-full due-box">
           <span>Balance Remaining</span>
-          <strong id="dueAmount">—</strong>
+          <strong id="dueAmount" data-currency="<?= e(settings_get('currency_symbol', 'Rs.')) ?>">—</strong>
         </div>
         <label class="field field-full">
           <span>Payment Note</span>

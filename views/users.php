@@ -21,12 +21,13 @@ $eu = $editUser ?? null;
           <td class="mono"><?= e($u['username']) ?></td>
           <td><?= e($u['name']) ?></td>
           <td><span class="badge <?= $u['role'] === 'admin' ? 'badge-warn' : 'badge-info' ?>"><?= e($u['role']) ?></span></td>
-          <td><?= $u['active'] ? '<span class="badge badge-success">active</span>' : '<span class="badge badge-danger">disabled</span>' ?></td>
+          <td><?= $u['active'] ? '<span class="badge badge-success">active</span>' : '<span class="badge badge-danger">disabled</span>' ?>
+            <?php if (!empty($u['must_change_password'])): ?><span class="badge badge-warn" title="Password must be changed at next login">temporary password</span><?php endif; ?></td>
           <td class="ta-r nowrap">
             <a class="btn btn-sm btn-ghost" href="<?= e(url('users', ['edit' => $u['id']])) ?>"><i class="fa-solid fa-pen"></i></a>
             <?php if ((int) $u['id'] !== current_user_id()): ?>
               <form method="post" action="<?= e(url('users')) ?>" class="inline"
-                    onsubmit="return confirm('Delete this user?')">
+                    data-confirm="Delete this user?">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
@@ -57,7 +58,7 @@ $eu = $editUser ?? null;
           <input type="text" name="username" required maxlength="30" pattern="[A-Za-z0-9_.\-]{3,30}"
                  value="<?= e($eu['username'] ?? '') ?>"></label>
         <label class="field"><span>Password <?= $eu ? '(leave blank to keep unchanged)' : '*' ?></span>
-          <input type="password" name="password" minlength="8" maxlength="100" autocomplete="new-password"></label>
+          <input type="password" name="password" minlength="10" maxlength="100" autocomplete="new-password"></label>
         <label class="field"><span>Role</span>
           <select name="role">
             <option value="staff" <?= ($eu['role'] ?? 'staff') === 'staff' ? 'selected' : '' ?>>staff</option>
@@ -73,6 +74,6 @@ $eu = $editUser ?? null;
         <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <?= $eu ? 'Save Changes' : 'Add User' ?></button>
       </div>
     </form>
-    <p class="hint">Password must be at least 8 characters — never stored in plain text (bcrypt hash).</p>
+    <p class="hint">Passwords must be at least 10 characters with uppercase, lowercase and a number. They are stored as bcrypt hashes. New passwords for other users take effect at their next login.</p>
   </section>
 </div>

@@ -38,8 +38,10 @@
     <dl class="dl">
       <dt>App</dt><dd>TailorPro v<?= APP_VERSION ?></dd>
       <dt>PHP</dt><dd><?= e(PHP_VERSION) ?></dd>
-      <dt>Database</dt><dd>SQLite · <span class="mono"><?= e(DB_FILE) ?></span></dd>
-      <dt>Backup</dt><dd><code>data/</code> folder and copy <code>tailor.sqlite</code> — the complete database is in that single file.</dd>
+      <dt>Database</dt><dd><?= DB_DRIVER === 'mysql' ? 'MySQL / MariaDB · ' . e(DB_NAME) : 'SQLite · ' . e(DB_FILE) ?></dd>
+      <dt>Backup</dt><dd><?= DB_DRIVER === 'mysql'
+          ? 'Export the <code>' . e(DB_NAME) . '</code> database with <code>mysqldump</code>.'
+          : 'Copy <code>data/tailor.sqlite</code> — the complete database is in that single file.' ?></dd>
     </dl>
   </section>
   <section class="card">

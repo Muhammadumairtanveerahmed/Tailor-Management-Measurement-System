@@ -1,0 +1,5 @@
+# Static assets only — never execute PHP from this directory.
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php|phtml|phar|inc)$">
+    Require all denied
+</FilesMatch>

@@ -10,10 +10,18 @@ declare(strict_types=1);
  *
  * You can also create data/config.local.php (protected, outside the web root):
  *   <?php return ['mysql' => ['name' => 'tailor_db', 'user' => 'tailor', 'pass' => '...']];
+ *
+ * Initial admin password (first install only): TAILOR_ADMIN_PASSWORD or the
+ * 'admin_password' key in data/config.local.php. If neither is set, the local
+ * development password is used and must be replaced at the first login.
  */
 
 $config = [
     'driver' => strtolower((string) (getenv('TAILOR_DB_DRIVER') ?: 'mysql')),
+
+    'admin_password' => getenv('TAILOR_ADMIN_PASSWORD') !== false
+        ? (string) getenv('TAILOR_ADMIN_PASSWORD')
+        : null,
 
     'mysql' => [
         'host'    => (string) (getenv('TAILOR_DB_HOST') ?: '127.0.0.1'),

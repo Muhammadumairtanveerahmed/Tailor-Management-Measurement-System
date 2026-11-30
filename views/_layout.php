@@ -41,19 +41,7 @@ $initial = strtoupper(substr($u['name'] ?: $u['username'], 0, 1));
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin">
 <title><?= e($title ?? 'Dashboard') ?> · <?= e($s['shop_name'] ?? 'TailorPro') ?></title>
-<script>
-(function () {
-  try {
-    var saved = localStorage.getItem('tailor-theme');
-    if (saved !== 'light' && saved !== 'dark') {
-      saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    document.documentElement.setAttribute('data-theme', saved);
-  } catch (e) {
-    document.documentElement.setAttribute('data-theme', 'light');
-  }
-})();
-</script>
+<script src="assets/theme-init.js?v=<?= APP_VERSION ?>"></script>
 <link rel="stylesheet" href="assets/vendor/css/all.min.css?v=<?= APP_VERSION ?>">
 <link rel="stylesheet" href="assets/style.css?v=<?= APP_VERSION ?>">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%9C%82</text></svg>">
@@ -88,6 +76,9 @@ $initial = strtoupper(substr($u['name'] ?: $u['username'], 0, 1));
       <?php endif; ?>
 
       <p class="nav-title">Session</p>
+      <a class="<?= $current === 'change_password' ? 'active' : '' ?>" href="<?= e(url('change_password')) ?>">
+        <span class="ic"><i class="fa-solid fa-key"></i></span>Change Password
+      </a>
       <form method="post" action="<?= e(url('logout')) ?>" class="nav-form">
         <?= csrf_field() ?>
         <button type="submit" class="nav-link"><span class="ic"><i class="fa-solid fa-right-from-bracket"></i></span> Logout</button>
@@ -109,8 +100,6 @@ $initial = strtoupper(substr($u['name'] ?: $u['username'], 0, 1));
           <span class="avatar"><?= e($initial) ?></span>
           <span class="user-meta"><strong><?= e($u['name'] ?: $u['username']) ?></strong><small><?= e($u['role']) ?></small></span>
         </span>
-        <a class="btn btn-sm btn-primary" href="<?= e(url('order_new')) ?>"><i class="fa-solid fa-plus"></i> New Order</a>
-        <a class="btn btn-sm btn-ghost" href="<?= e(url('customer_new')) ?>"><i class="fa-solid fa-user-plus"></i> Customer</a>
       </div>
     </header>
 

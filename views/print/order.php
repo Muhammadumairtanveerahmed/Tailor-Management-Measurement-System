@@ -53,7 +53,7 @@ $hasVal = fn(string $k) => isset($o['measurement_data'][$k]) && $o['measurement_
 <div class="screen-bar">
   <span>Job card / delivery slip</span>
   <span>
-    <button onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+    <button type="button" data-print><i class="fa-solid fa-print"></i> Print</button>
     <a href="<?= e(url('order', ['id' => $o['id']])) ?>"><i class="fa-solid fa-arrow-left"></i> Back</a>
   </span>
 </div>
@@ -126,5 +126,6 @@ $hasVal = fn(string $k) => isset($o['measurement_data'][$k]) && $o['measurement_
     <div class="sign">Received by</div>
   </div>
 </div>
+<script src="assets/app.js"></script>
 </body>
 </html>

@@ -76,13 +76,13 @@
   </div>
   <div class="meta">
     <table>
-      <tr><td>Document version</td><td>1.0 (Final)</td></tr>
-      <tr><td>Project version</td><td>1.1.0</td></tr>
-      <tr><td>Date</td><td>28 November 2026</td></tr>
+      <tr><td>Document version</td><td>1.1 (Final)</td></tr>
+      <tr><td>Project version</td><td>1.3.0</td></tr>
+      <tr><td>Date</td><td>30 November 2026</td></tr>
       <tr><td>Prepared by</td><td>Muhammad Umair</td></tr>
       <tr><td>Technology</td><td>PHP 8 + PDO + MySQL/MariaDB + HTML/CSS/JS</td></tr>
       <tr><td>Repository</td><td>github.com/Muhammadumairtanveerahmed/Tailor-Management-Measurement-System</td></tr>
-      <tr><td>Status</td><td>Customer, measurement and order modules implemented and tested</td></tr>
+      <tr><td>Status</td><td>All modules implemented; UI, security hardening and theme verified</td></tr>
     </table>
   </div>
   <div class="footer">Confidential — prepared for project documentation and academic submission.</div>
@@ -149,7 +149,7 @@
     <li>Users, roles, shop settings, activity log and security controls.</li>
     <li>Deployment on XAMPP (Windows) and on a Linux VPS with nginx + PHP-FPM + MySQL.</li>
   </ul>
-  <p><strong>Out of scope for version 1.1:</strong> online customer self-service portal, SMS/WhatsApp
+  <p><strong>Out of scope for version 1.3:</strong> online customer self-service portal, SMS/WhatsApp
     gateway, online card payments, multi-branch accounting, native mobile apps and barcode/RFID hardware.</p>
 
   <h3>1.3 Definitions and Acronyms</h3>
@@ -224,7 +224,7 @@
     <tr><th>User class</th><th>Description</th><th>Permissions</th></tr>
     <tr><td>Administrator</td><td>Shop owner or manager.</td><td>All pages; create/edit/delete customers, measurements and orders; manage users and settings.</td></tr>
     <tr><td>Staff / Tailor</td><td>Shop employee who records measurements and updates jobs.</td><td>Create/edit customers, measurements and orders; update order status and payments; cannot delete records or manage users/settings.</td></tr>
-    <tr><td>Customer (indirect)</td><td>Person whose measurements and orders are recorded.</td><td>No login in version 1.1; interacts through shop staff.</td></tr>
+    <tr><td>Customer (indirect)</td><td>Person whose measurements and orders are recorded.</td><td>No login in version 1.3; interacts through shop staff.</td></tr>
     <tr><td>Deployment administrator</td><td>Person who installs and maintains the server.</td><td>Shell, database and web-server configuration; not an application role.</td></tr>
   </table>
 
@@ -255,7 +255,7 @@
     <li>The deployment administrator provides MySQL credentials and makes <code>data/</code> writable when SQLite is used.</li>
     <li>The server clock is correct; delivery and “today” filters depend on it.</li>
     <li>Backups are taken regularly by the shop owner or hosting administrator.</li>
-    <li>Default credentials (<code>admin / admin123</code>) are changed immediately after installation.</li>
+    <li>A strong initial admin password is supplied before first use (environment variable, local config or installer); temporary passwords are changed at first login.</li>
   </ul>
 </section>
 
@@ -677,16 +677,23 @@
     <tr><td>Session hijacking</td><td>Hardened cookies</td><td>HttpOnly, SameSite, periodic ID regeneration, idle timeout.</td></tr>
     <tr><td>Unauthorised access</td><td>Authentication and roles</td><td>Login gate on every page; admin-only users/settings and delete actions.</td></tr>
     <tr><td>Direct file access</td><td>Web-root isolation</td><td>Only <code>public/</code> is served; <code>src/</code>, <code>views/</code>, <code>data/</code> are outside the root and denied by <code>.htaccess</code>.</td></tr>
-    <tr><td>MIME sniffing / clickjacking</td><td>Security headers</td><td>nosniff, frame options, referrer policy, permissions policy.</td></tr>
+    <tr><td>MIME sniffing / clickjacking</td><td>Security headers</td><td>nosniff, <code>frame-ancestors 'none'</code>, referrer/permissions/cross-origin policies, HSTS on HTTPS.</td></tr>
+    <tr><td>Inline script injection</td><td>Strict CSP</td><td><code>script-src 'self'</code>; behaviour lives in external JavaScript with data attributes; no inline handlers.</td></tr>
+    <tr><td>Unsafe state changes via GET</td><td>POST-only actions</td><td>Delete and status routes reject GET with HTTP 405; every POST requires CSRF.</td></tr>
+    <tr><td>Temporary / shared passwords</td><td>Forced password change</td><td>New accounts and installers set <code>must_change_password</code>; the app blocks other pages until it is replaced.</td></tr>
+    <tr><td>Open redirects</td><td>Same-origin validation</td><td><code>safe_local_url()</code> rejects external, scheme-relative and backslash URLs.</td></tr>
+    <tr><td>Sensitive response caching</td><td>no-store</td><td>All application responses send <code>Cache-Control: no-store</code>.</td></tr>
     <tr><td>Repudiation</td><td>Audit trail</td><td>Activity log records login, CRUD, status and settings changes with user and timestamp.</td></tr>
     <tr><td>Database over-privilege</td><td>Least privilege</td><td>Dedicated MySQL user granted only on <code>tailor_db</code>.</td></tr>
   </table>
 
   <div class="callout warn">
-    <strong>Operational security note.</strong> The default account is <code>admin / admin123</code>.
-    It must be changed immediately after installation. Production deployments should use HTTPS and
-    regular database backups. Credentials should be stored in <code>data/config.local.php</code>
-    (outside the web root) or environment variables, not committed to source control.
+    <strong>Operational security note.</strong> The initial admin password comes from
+    <code>TAILOR_ADMIN_PASSWORD</code>, the <code>admin_password</code> key in
+    <code>data/config.local.php</code>, or the one-command installer. No credential is shown on
+    the login screen, and a temporary password must be replaced before any other page can be used.
+    Production deployments must use HTTPS and regular database backups. Credentials stay outside
+    source control.
   </div>
 </section>
 
@@ -704,8 +711,9 @@
   <h3>10.2 Directory Structure</h3>
   <table>
     <tr><th>Path</th><th>Purpose</th></tr>
-    <tr><td><code>public/</code></td><td>Web root: front controller, assets, local Font Awesome, router for PHP built-in server.</td></tr>
-    <tr><td><code>src/</code></td><td>Bootstrap, config, helpers, database schema, fields catalogue, repository, auth, controllers.</td></tr>
+    <tr><td><code>public/</code></td><td>Web root: front controller, assets, local Font Awesome (woff2).</td></tr>
+    <tr><td><code>src/</code></td><td>Bootstrap, config, <code>Core/</code> (helpers, auth, database), <code>Domain/</code> (fields, repository), <code>Http/</code> (controllers).</td></tr>
+    <tr><td><code>scripts/</code></td><td>Development router and local server launcher, outside the web root.</td></tr>
     <tr><td><code>views/</code></td><td>Layout, dashboard, customers, measurements, orders, users, settings and print templates.</td></tr>
     <tr><td><code>data/</code></td><td>Runtime data: SQLite fallback, protected config, .htaccess denial.</td></tr>
     <tr><td><code>deploy/</code></td><td>nginx example and one-command install script.</td></tr>
@@ -716,9 +724,9 @@
   <ol>
     <li>Copy the project to <code>C:\xampp\htdocs\tailor</code>.</li>
     <li>Start Apache and MySQL in the XAMPP Control Panel.</li>
-    <li>Open <code>http://localhost/tailor/public/</code>.</li>
-    <li>The app creates <code>tailor_db</code>, tables and demo data automatically.</li>
-    <li>Log in with <code>admin / admin123</code> and change the password.</li>
+    <li>Create <code>data/config.local.php</code> with a strong <code>admin_password</code> (or set <code>TAILOR_ADMIN_PASSWORD</code>).</li>
+    <li>Open <code>http://localhost/tailor/public/</code>; the app creates <code>tailor_db</code>, tables and demo data.</li>
+    <li>Log in as <code>admin</code> with that password and complete the forced password change.</li>
   </ol>
 
   <h3>10.4 VPS Deployment (nginx + PHP-FPM + MySQL)</h3>
@@ -744,6 +752,7 @@
   <table>
     <tr><th>Setting</th><th>Default</th><th>Override</th></tr>
     <tr><td>Database driver</td><td><code>mysql</code></td><td><code>TAILOR_DB_DRIVER=sqlite</code></td></tr>
+    <tr><td>Initial admin password</td><td>Set before first run</td><td><code>TAILOR_ADMIN_PASSWORD</code> or <code>admin_password</code> in <code>data/config.local.php</code></td></tr>
     <tr><td>DB host / port</td><td><code>127.0.0.1:3306</code></td><td><code>TAILOR_DB_HOST</code>, <code>TAILOR_DB_PORT</code></td></tr>
     <tr><td>DB name</td><td><code>tailor_db</code></td><td><code>TAILOR_DB_NAME</code></td></tr>
     <tr><td>DB user / password</td><td><code>root</code> / empty (local only)</td><td><code>TAILOR_DB_USER</code>, <code>TAILOR_DB_PASS</code>, or <code>data/config.local.php</code></td></tr>
@@ -785,7 +794,9 @@
 
   <table>
     <tr><th>Test area</th><th>Cases</th><th>Result</th></tr>
-    <tr><td>Authentication</td><td>Unauthenticated redirect, login, session, CSRF 419</td><td>Pass</td></tr>
+    <tr><td>Authentication</td><td>Unauthenticated redirect, login, session, CSRF 419, throttling, forced password change</td><td>Pass</td></tr>
+    <tr><td>Security headers</td><td>Strict CSP, no inline handlers, no-store, GET delete 405, safe redirects</td><td>Pass</td></tr>
+    <tr><td>Theme and print</td><td>Light/dark persistence, OS fallback, light-only print slips</td><td>Pass</td></tr>
     <tr><td>Customer CRUD</td><td>Create, read, search by mobile, update, duplicate rejection, delete + cascade</td><td>Pass</td></tr>
     <tr><td>Customer profile</td><td>Registration date, email, four navigation buttons</td><td>Pass</td></tr>
     <tr><td>Measurement form</td><td>Both methods, cm/in, Bicep, Knee, Sleeve Opening fields</td><td>Pass</td></tr>
@@ -808,7 +819,8 @@
     <li>Multiple measurement profiles and history are available.</li>
     <li>No automatic ease is applied to existing stitched suit measurements.</li>
     <li>Orders, payments, status updates and printable slips work.</li>
-    <li>Validation, duplicate prevention, CSRF, XSS and SQL-injection protections are active.</li>
+    <li>Validation, duplicate prevention, CSRF, XSS, SQL-injection, CSP and POST-only protections are active.</li>
+    <li>Temporary passwords force a change before any other page is accessible.</li>
     <li>Customer → measurement and customer → order relationships are enforced.</li>
   </ul>
 </section>
@@ -821,7 +833,7 @@
 
   <figure>
     <img src="screenshots/01-login.png" alt="Login page">
-    <figcaption>Figure 1 — Secure login page with shop branding and default-credential hint.</figcaption>
+    <figcaption>Figure 1 — Secure login page with shop branding and a theme toggle; no credentials are displayed.</figcaption>
   </figure>
 
   <figure>
@@ -1039,11 +1051,11 @@
   </table>
 
   <h3>Document End</h3>
-  <p class="small">TailorPro SRS v1.0 — prepared 28 November 2026. For the latest source code,
+  <p class="small">TailorPro SRS v1.1 — prepared 30 November 2026. For the latest source code,
     deployment scripts and updates, see the project repository.</p>
   <div class="footer-note">
     Repository: github.com/Muhammadumairtanveerahmed/Tailor-Management-Measurement-System ·
-    Local URL: http://localhost/tailor/public/ · Default login: admin / admin123 (change immediately).
+    Local URL: http://localhost/tailor/public/ · Set the initial password before first login; it must be changed immediately.
   </div>
 </section>
 

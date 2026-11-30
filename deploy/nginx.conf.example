@@ -4,14 +4,13 @@
 #   sudo rm -f /etc/nginx/sites-enabled/default
 #   sudo nginx -t && sudo systemctl reload nginx
 #
-# Replace 139.162.48.182 with your domain if you have one.
+# The application sends its own security headers and CSP from PHP.
 # PHP-FPM socket version must match the installed PHP version.
 
 server {
     listen 80;
     listen [::]:80;
-
-    server_name 139.162.48.182;
+    server_name _;
 
     root /var/www/tailor/public;
     index index.php index.html;
@@ -25,7 +24,13 @@ server {
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
     }
 
-    location ~ /\.ht {
+    # Never execute uploaded or bundled files as PHP inside assets.
+    location ~ ^/assets/.*\.php$ {
+        deny all;
+    }
+
+    # Block dotfiles (.htaccess, .git, ...).
+    location ~ /\. {
         deny all;
     }
 

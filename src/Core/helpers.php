@@ -20,13 +20,60 @@ function redirect(string $page, array $params = []): never
     exit;
 }
 
+/**
+ * Return a safe, same-origin path from an absolute or relative URL.
+ * Used anywhere a browser-supplied URL could become a redirect target.
+ */
+function safe_local_url(string $candidate): ?string
+{
+    if ($candidate === '' || str_contains($candidate, '\\') || preg_match('/[\x00-\x1F\x7F]/', $candidate) === 1) {
+        return null;
+    }
+    $parts = parse_url($candidate);
+    if ($parts === false) {
+        return null;
+    }
+
+    if (isset($parts['scheme']) || isset($parts['host'])) {
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return null;
+        }
+        $host = (string) ($parts['host'] ?? '');
+        if (isset($parts['port'])) {
+            $host .= ':' . $parts['port'];
+        }
+        if (!hash_equals((string) ($_SERVER['HTTP_HOST'] ?? ''), $host)) {
+            return null;
+        }
+    }
+
+    $path = (string) ($parts['path'] ?? '');
+    if ($path === '' || $path[0] !== '/' || str_starts_with($path, '//')) {
+        return null;
+    }
+    $query = isset($parts['query']) ? '?' . $parts['query'] : '';
+    return $path . $query;
+}
+
 function back_to(string $fallbackPage, array $fallbackParams = []): never
 {
-    $ref = $_SERVER['HTTP_REFERER'] ?? '';
-    // only same-site redirects
-    $target = $ref !== '' && str_contains($ref, basename(dirname(__DIR__))) === false ? $ref : url($fallbackPage, $fallbackParams);
-    header('Location: ' . $target);
-    exit;
+    $target = safe_local_url((string) ($_SERVER['HTTP_REFERER'] ?? ''));
+    if ($target !== null) {
+        header('Location: ' . $target);
+        exit;
+    }
+    redirect($fallbackPage, $fallbackParams);
+}
+
+/** Reject anything except POST (used by destructive actions). */
+function require_post(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        http_response_code(405);
+        header('Allow: POST');
+        exit('Method Not Allowed');
+    }
 }
 
 /* ---------------- Flash messages ---------------- */
@@ -48,9 +95,14 @@ function take_flashes(): array
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(16));
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
     }
     return $_SESSION['csrf'];
+}
+
+function csrf_rotate(): void
+{
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 
 function csrf_field(): string
@@ -92,6 +144,23 @@ function now(): string
 function today(): string
 {
     return date('Y-m-d');
+}
+
+function valid_date(string $date): bool
+{
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        return false;
+    }
+    $d = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+    return $d !== false && $d->format('Y-m-d') === $date;
+}
+
+function password_is_strong(string $password): bool
+{
+    return strlen($password) >= 10
+        && preg_match('/[a-z]/', $password) === 1
+        && preg_match('/[A-Z]/', $password) === 1
+        && preg_match('/[0-9]/', $password) === 1;
 }
 
 function money(float|string|null $amount): string

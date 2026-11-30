@@ -4,9 +4,12 @@
 #
 # Usage:
 #   sudo bash install-nginx.sh
-#   sudo bash install-nginx.sh 'MyStrongPassword123'
+#   sudo bash install-nginx.sh 'OptionalDatabasePassword'
 #
-# The script is safe to re-run. It keeps data/config.local.php and the MySQL data.
+# The script is safe to re-run. Existing data/config.local.php and the MySQL
+# database are never overwritten. On a first install a strong, random initial
+# admin password is generated and stored in data/config.local.php; the app
+# forces a password change at the first login.
 
 set -euo pipefail
 
@@ -17,29 +20,24 @@ fi
 
 REPO="https://github.com/Muhammadumairtanveerahmed/Tailor-Management-Measurement-System.git"
 APP="/var/www/tailor"
-PUBLIC_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBr1X3oaeqHco5ofc20G+IfjL69uaEQUmACEr79PSajN tailor-deploy"
+DBNAME="tailor_db"
+DBUSER="tailor"
 
 DBPASS="${1:-}"
-if [ -z "$DBPASS" ]; then
-    DBPASS="Tailor$(openssl rand -hex 10)"
+if [[ ! "$DBPASS" =~ ^[A-Za-z0-9_-]{16,}$ ]]; then
+    DBPASS="Tailor$(openssl rand -hex 12)"
 fi
+ADMINPASS="T$(openssl rand -hex 6)a$(openssl rand -hex 6)9$(openssl rand -hex 6)"
 
-echo "==> 1/8 Installing packages (nginx, PHP-FPM, MySQL, git)"
+echo "==> 1/7 Installing packages (nginx, PHP-FPM, MySQL, git)"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y git nginx mysql-server php-fpm php-mysql php-cli php-sqlite3 ufw curl openssl
 
-echo "==> 2/8 Adding deploy key (for remote verification)"
-mkdir -p /root/.ssh
-chmod 700 /root/.ssh
-touch /root/.ssh/authorized_keys
-grep -qxF "$PUBLIC_KEY" /root/.ssh/authorized_keys || echo "$PUBLIC_KEY" >> /root/.ssh/authorized_keys
-chmod 600 /root/.ssh/authorized_keys
-
-echo "==> 3/8 Stopping Apache if it is installed (nginx will serve the site)"
+echo "==> 2/7 Stopping Apache if it is installed (nginx will serve the site)"
 systemctl disable --now apache2 2>/dev/null || true
 
-echo "==> 4/8 Fetching project from GitHub"
+echo "==> 3/7 Fetching project from GitHub"
 if [ -d "$APP/.git" ]; then
     git -C "$APP" fetch --all
     git -C "$APP" reset --hard origin/main
@@ -48,31 +46,41 @@ else
     git clone "$REPO" "$APP"
 fi
 
-echo "==> 5/8 Creating MySQL database and user"
-mysql <<SQL
-CREATE DATABASE IF NOT EXISTS tailor_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS 'tailor'@'localhost' IDENTIFIED BY '$DBPASS';
-ALTER USER 'tailor'@'localhost' IDENTIFIED BY '$DBPASS';
-GRANT ALL PRIVILEGES ON tailor_db.* TO 'tailor'@'localhost';
+echo "==> 4/7 Creating MySQL database and local config"
+FIRST_INSTALL=0
+if [ -f "$APP/data/config.local.php" ]; then
+    echo "Existing data/config.local.php kept (database credentials unchanged)."
+else
+    FIRST_INSTALL=1
+    mysql <<SQL
+CREATE DATABASE IF NOT EXISTS $DBNAME CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS '$DBUSER'@'localhost' IDENTIFIED BY '$DBPASS';
+ALTER USER '$DBUSER'@'localhost' IDENTIFIED BY '$DBPASS';
+GRANT ALL PRIVILEGES ON $DBNAME.* TO '$DBUSER'@'localhost';
 FLUSH PRIVILEGES;
 SQL
-
-cat > "$APP/data/config.local.php" <<PHP
+    CONFIG_FILE="$APP/data/config.local.php" DBPASS="$DBPASS" ADMINPASS="$ADMINPASS" php <<'PHP'
 <?php
-return [
+$config = [
     'driver' => 'mysql',
+    'admin_password' => getenv('ADMINPASS'),
     'mysql' => [
-        'host' => '127.0.0.1',
-        'port' => 3306,
-        'name' => 'tailor_db',
-        'user' => 'tailor',
-        'pass' => '$DBPASS',
+        'host'    => '127.0.0.1',
+        'port'    => 3306,
+        'name'    => getenv('DBNAME') ?: 'tailor_db',
+        'user'    => getenv('DBUSER') ?: 'tailor',
+        'pass'    => getenv('DBPASS'),
         'charset' => 'utf8mb4',
     ],
 ];
+file_put_contents(
+    getenv('CONFIG_FILE'),
+    "<?php\nreturn " . var_export($config, true) . ";\n"
+);
 PHP
+fi
 
-echo "==> 6/8 Writing nginx site configuration"
+echo "==> 5/7 Writing nginx site configuration"
 PHPV="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
 SOCK="/run/php/php${PHPV}-fpm.sock"
 
@@ -94,7 +102,11 @@ server {
         fastcgi_pass unix:$SOCK;
     }
 
-    location ~ /\.ht {
+    location ~ ^/assets/.*\.php\$ {
+        deny all;
+    }
+
+    location ~ /\. {
         deny all;
     }
 
@@ -105,7 +117,7 @@ EOF
 ln -sf /etc/nginx/sites-available/tailor /etc/nginx/sites-enabled/tailor
 rm -f /etc/nginx/sites-enabled/default
 
-echo "==> 7/8 Setting permissions and starting services"
+echo "==> 6/7 Setting permissions and starting services"
 chown -R www-data:www-data "$APP"
 chmod -R 755 "$APP"
 chmod 775 "$APP/data"
@@ -121,15 +133,22 @@ ufw allow OpenSSH || true
 ufw allow 80/tcp || true
 ufw --force enable || true
 
-echo "==> 8/8 Testing"
+echo "==> 7/7 Testing"
 CODE="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/ || true)"
+SERVER_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+STORE_ADMIN="$(php -r '$c = require $argv[1]; echo $c["admin_password"] ?? "(set in config.local.php)";' "$APP/data/config.local.php")"
 
 echo
 echo "=============================================="
 echo " FINAL_CODE=$CODE"
-echo " DB_PASSWORD=$DBPASS"
-echo " URL=http://139.162.48.182/"
-echo " LOGIN=admin / admin123"
+echo " URL=http://${SERVER_IP:-<server-ip>}/"
+if [ "$FIRST_INSTALL" -eq 1 ]; then
+    echo " INITIAL ADMIN LOGIN=admin / $STORE_ADMIN"
+    echo " (a password change is required at first login)"
+else
+    echo " ADMIN PASSWORD: see data/config.local.php on the server"
+fi
+echo " Enable HTTPS with a valid certificate before real use."
 echo "=============================================="
 echo
 

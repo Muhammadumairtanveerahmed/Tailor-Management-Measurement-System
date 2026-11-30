@@ -2,8 +2,9 @@
 (function () {
   'use strict';
 
-  /* ---- light / dark theme ---- */
   var root = document.documentElement;
+
+  /* ---- light / dark theme ---- */
   var themeToggle = document.getElementById('themeToggle');
 
   function currentTheme() {
@@ -55,21 +56,94 @@
     });
   }
 
-  /* ---- order form: remaining balance ---- */
-  function num(el) {
-    var v = parseFloat(el && el.value ? el.value : '0');
-    return isNaN(v) ? 0 : v;
+  /* ---- password visibility toggle ---- */
+  document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = btn.closest('.input-icon');
+      var input = box ? box.querySelector('input') : null;
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      var icon = btn.querySelector('i');
+      if (icon) icon.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    });
+  });
+
+  /* ---- confirmation dialogs without inline JavaScript ---- */
+  document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+    form.addEventListener('submit', function (ev) {
+      var message = form.getAttribute('data-confirm');
+      if (message && !window.confirm(message)) {
+        ev.preventDefault();
+      }
+    });
+  });
+
+  /* ---- live customer filter on the order picker ---- */
+  var filterInput = document.querySelector('[data-filter-input]');
+  var filterList = document.querySelector('[data-filter-list]');
+  if (filterInput && filterList) {
+    var applyFilter = function () {
+      var q = filterInput.value.trim().toLowerCase();
+      filterList.querySelectorAll('li[data-search]').forEach(function (li) {
+        var haystack = (li.getAttribute('data-search') || '').toLowerCase();
+        li.style.display = haystack.indexOf(q) !== -1 ? '' : 'none';
+      });
+    };
+    filterInput.addEventListener('input', applyFilter);
+    applyFilter();
   }
-  window.updateDue = function () {
-    var out = document.getElementById('dueAmount');
-    if (!out) return;
-    var total = num(document.querySelector('[name=total]'));
-    var paid = num(document.querySelector('[name=paid]'));
-    var due = Math.max(0, total - paid);
-    out.textContent = 'Rs. ' + due.toLocaleString();
-    out.className = due > 0 ? 'text-danger' : 'text-success';
-  };
-  if (document.querySelector('[name=total]')) updateDue();
+
+  /* ---- measurement method / unit helpers ---- */
+  var measureForm = document.querySelector('[data-measure-form]');
+  if (measureForm) {
+    var easeBox = document.getElementById('easeBox');
+    var unitSelect = document.getElementById('unitSelect');
+
+    var syncMethod = function () {
+      var method = measureForm.querySelector('input[name="method"]:checked');
+      if (easeBox) easeBox.style.display = (!method || method.value === 'body') ? '' : 'none';
+    };
+    var syncUnit = function () {
+      var label = unitSelect && unitSelect.value === 'cm' ? 'cm' : 'in';
+      measureForm.querySelectorAll('.unit-suffix').forEach(function (el) {
+        el.textContent = label;
+      });
+    };
+
+    measureForm.querySelectorAll('input[name="method"]').forEach(function (input) {
+      input.addEventListener('change', syncMethod);
+    });
+    if (unitSelect) unitSelect.addEventListener('change', syncUnit);
+    syncMethod();
+    syncUnit();
+  }
+
+  /* ---- order form: remaining balance ---- */
+  var dueOut = document.getElementById('dueAmount');
+  var totalInput = document.querySelector('[name=total]');
+  var paidInput = document.querySelector('[name=paid]');
+  if (dueOut && totalInput && paidInput) {
+    var amount = function (el) {
+      var v = parseFloat(el.value || '0');
+      return isNaN(v) ? 0 : v;
+    };
+    var updateDue = function () {
+      var due = Math.max(0, amount(totalInput) - amount(paidInput));
+      var symbol = dueOut.getAttribute('data-currency') || 'Rs.';
+      dueOut.textContent = symbol + ' ' + due.toLocaleString();
+      dueOut.className = due > 0 ? 'text-danger' : 'text-success';
+    };
+    totalInput.addEventListener('input', updateDue);
+    paidInput.addEventListener('input', updateDue);
+    updateDue();
+  }
+
+  /* ---- print buttons on slips ---- */
+  document.querySelectorAll('[data-print]').forEach(function (btn) {
+    btn.addEventListener('click', function () { window.print(); });
+  });
 
   /* ---- alert close buttons ---- */
   document.querySelectorAll('.alert-close').forEach(function (btn) {

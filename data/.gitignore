@@ -1,3 +1,6 @@
-# Ignore temporary SQLite files; keep the demo database in the repository.
-*.sqlite-wal
-*.sqlite-shm
+# Everything in this folder is local runtime data, not source code.
+tailor.sqlite
+tailor.sqlite-wal
+tailor.sqlite-shm
+config.local.php
+*.log

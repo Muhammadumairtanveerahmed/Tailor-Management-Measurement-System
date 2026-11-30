@@ -14,7 +14,7 @@
     <div class="input-icon search-wrap">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input class="input search" type="search" name="find" placeholder="Type a customer name or phone number…"
-             value="<?= e(get('find')) ?>" autofocus oninput="filterRows(this)">
+             value="<?= e(get('find')) ?>" autofocus data-filter-input>
     </div>
   </form>
 
@@ -22,7 +22,7 @@
     <p class="empty"><i class="fa-solid fa-user-slash empty-ic"></i><br>No customers available.
       <a href="<?= e(url('customer_new', ['ret' => 'order'])) ?>">Add a customer first →</a></p>
   <?php else: ?>
-    <ul class="pick-list" id="pickList">
+    <ul class="pick-list" data-filter-list>
       <?php foreach ($customers as $c): ?>
         <li data-search="<?= e(strtolower($c['name'] . ' ' . $c['phone'] . ' ' . $c['code'])) ?>">
           <div>
@@ -36,11 +36,3 @@
     </ul>
   <?php endif; ?>
 </section>
-<script>
-function filterRows(input){
-  const q = input.value.trim().toLowerCase();
-  document.querySelectorAll('#pickList li').forEach(li => {
-    li.style.display = li.dataset.search.includes(q) ? '' : 'none';
-  });
-}
-</script>

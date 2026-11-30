@@ -107,13 +107,14 @@ function migrate_mysql(PDO $pdo): void
 {
     $pdo->exec(<<<'SQL'
 CREATE TABLE users (
-    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    username      VARCHAR(60) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    name          VARCHAR(100) NOT NULL DEFAULT '',
-    role          VARCHAR(20) NOT NULL DEFAULT 'staff',
-    active        TINYINT(1) NOT NULL DEFAULT 1,
-    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    username             VARCHAR(60) NOT NULL UNIQUE,
+    password_hash        VARCHAR(255) NOT NULL,
+    name                 VARCHAR(100) NOT NULL DEFAULT '',
+    role                 VARCHAR(20) NOT NULL DEFAULT 'staff',
+    active               TINYINT(1) NOT NULL DEFAULT 1,
+    must_change_password TINYINT(1) NOT NULL DEFAULT 0,
+    created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE settings (
@@ -186,6 +187,16 @@ CREATE TABLE activity (
     detail     TEXT,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE login_attempts (
+    id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    ip           VARCHAR(45) NOT NULL,
+    username     VARCHAR(60) NOT NULL DEFAULT '',
+    success      TINYINT(1) NOT NULL DEFAULT 0,
+    attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_login_attempts_ip (ip, attempted_at),
+    INDEX idx_login_attempts_user (username, attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SQL);
 }
 
@@ -201,27 +212,65 @@ function mysql_column_exists(PDO $pdo, string $table, string $column): bool
 
 function ensure_mysql_columns(PDO $pdo): void
 {
+    $addedPasswordFlag = false;
     $add = [
         ['customers', 'email',      "VARCHAR(120) NULL AFTER phone"],
         ['measurements', 'method',  "VARCHAR(20) NOT NULL DEFAULT 'body' AFTER title"],
         ['measurements', 'unit',    "VARCHAR(5) NOT NULL DEFAULT 'in' AFTER method"],
         ['measurements', 'fitting', "VARCHAR(30) NOT NULL DEFAULT 'Regular' AFTER unit"],
         ['measurements', 'ease',    "VARCHAR(80) NOT NULL DEFAULT '' AFTER fitting"],
+        ['users', 'must_change_password', "TINYINT(1) NOT NULL DEFAULT 0 AFTER active"],
     ];
     foreach ($add as [$table, $column, $definition]) {
         if (!mysql_column_exists($pdo, $table, $column)) {
             $pdo->exec("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+            if ($table === 'users' && $column === 'must_change_password') {
+                $addedPasswordFlag = true;
+            }
         }
     }
     if (!mysql_column_exists($pdo, 'settings', 'setting_key')) {
         $pdo->exec('ALTER TABLE `settings` CHANGE COLUMN `key` `setting_key` VARCHAR(60) NOT NULL PRIMARY KEY');
     }
+    $pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    ip           VARCHAR(45) NOT NULL,
+    username     VARCHAR(60) NOT NULL DEFAULT '',
+    success      TINYINT(1) NOT NULL DEFAULT 0,
+    attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_login_attempts_ip (ip, attempted_at),
+    INDEX idx_login_attempts_user (username, attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+SQL);
+    if ($addedPasswordFlag) {
+        flag_default_password_users($pdo);
+    }
+}
+
+function flag_default_password_users(PDO $pdo): void
+{
+    $users = $pdo->query('SELECT id, password_hash FROM users')->fetchAll();
+    $update = $pdo->prepare('UPDATE users SET must_change_password = 1 WHERE id = ?');
+    foreach ($users as $user) {
+        if (password_verify('admin123', (string) $user['password_hash'])) {
+            $update->execute([(int) $user['id']]);
+        }
+    }
 }
 
 function seed_mysql(PDO $pdo): void
 {
-    $pdo->prepare('INSERT INTO users (username, password_hash, name, role) VALUES (?,?,?,?)')
-        ->execute(['admin', password_hash('admin123', PASSWORD_DEFAULT), 'Shop Admin', 'admin']);
+    $pdo->prepare('INSERT INTO users (username, password_hash, name, role, active, must_change_password)
+                   VALUES (?,?,?,?,?,?)')
+        ->execute([
+            'admin',
+            password_hash(ADMIN_INITIAL_PASSWORD, PASSWORD_DEFAULT),
+            'Shop Admin',
+            'admin',
+            1,
+            1,
+        ]);
 
     $settings = [
         'shop_name'       => 'My Tailor Shop',
@@ -269,13 +318,14 @@ function migrate(PDO $pdo): void
 {
     $pdo->exec(<<<'SQL'
 CREATE TABLE users (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    username      TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL,
-    name          TEXT NOT NULL DEFAULT '',
-    role          TEXT NOT NULL DEFAULT 'staff',
-    active        INTEGER NOT NULL DEFAULT 1,
-    created_at    TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+    id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+    username             TEXT UNIQUE NOT NULL,
+    password_hash        TEXT NOT NULL,
+    name                 TEXT NOT NULL DEFAULT '',
+    role                 TEXT NOT NULL DEFAULT 'staff',
+    active               INTEGER NOT NULL DEFAULT 1,
+    must_change_password INTEGER NOT NULL DEFAULT 0,
+    created_at           TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 
 CREATE TABLE settings (
@@ -345,31 +395,73 @@ CREATE TABLE activity (
     detail  TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
+
+CREATE TABLE login_attempts (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ip           TEXT NOT NULL,
+    username     TEXT NOT NULL DEFAULT '',
+    success      INTEGER NOT NULL DEFAULT 0,
+    attempted_at TEXT NOT NULL
+);
+CREATE INDEX idx_login_attempts_ip ON login_attempts(ip, attempted_at);
+CREATE INDEX idx_login_attempts_user ON login_attempts(username, attempted_at);
 SQL);
 }
 
 function ensure_sqlite_columns(PDO $pdo): void
 {
+    $addedPasswordFlag = false;
     $add = [
-        ['customers', 'email',      "TEXT AFTER phone"],
+        ['customers', 'email',      "TEXT"],
         ['measurements', 'method',  "TEXT NOT NULL DEFAULT 'body'"],
         ['measurements', 'unit',    "TEXT NOT NULL DEFAULT 'in'"],
         ['measurements', 'fitting', "TEXT NOT NULL DEFAULT 'Regular'"],
         ['measurements', 'ease',    "TEXT NOT NULL DEFAULT ''"],
+        ['users', 'must_change_password', "INTEGER NOT NULL DEFAULT 0"],
     ];
     foreach ($add as [$table, $column, $definition]) {
-        try {
-            $pdo->exec("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
-        } catch (Throwable $e) {
-            // column already exists
+        $exists = false;
+        foreach ($pdo->query("PRAGMA table_info(`$table`)")->fetchAll() as $col) {
+            if (($col['name'] ?? '') === $column) {
+                $exists = true;
+                break;
+            }
         }
+        if (!$exists) {
+            $pdo->exec("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+            if ($table === 'users' && $column === 'must_change_password') {
+                $addedPasswordFlag = true;
+            }
+        }
+    }
+    $pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ip           TEXT NOT NULL,
+    username     TEXT NOT NULL DEFAULT '',
+    success      INTEGER NOT NULL DEFAULT 0,
+    attempted_at TEXT NOT NULL
+)
+SQL);
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_login_attempts_ip ON login_attempts(ip, attempted_at)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_login_attempts_user ON login_attempts(username, attempted_at)');
+    if ($addedPasswordFlag) {
+        flag_default_password_users($pdo);
     }
 }
 
 function seed(PDO $pdo): void
 {
-    $pdo->exec("INSERT INTO users (username, password_hash, name, role) VALUES ('admin', '" .
-        password_hash('admin123', PASSWORD_DEFAULT) . "', 'Shop Admin', 'admin')");
+    $pdo->prepare('INSERT INTO users (username, password_hash, name, role, active, must_change_password)
+                   VALUES (?,?,?,?,?,?)')
+        ->execute([
+            'admin',
+            password_hash(ADMIN_INITIAL_PASSWORD, PASSWORD_DEFAULT),
+            'Shop Admin',
+            'admin',
+            1,
+            1,
+        ]);
 
     $settings = [
         'shop_name'       => 'My Tailor Shop',
@@ -386,18 +478,20 @@ function seed(PDO $pdo): void
         $ins->execute([$k, $v]);
     }
 
-    $pdo->exec("INSERT INTO customers (code, name, phone, email, gender, address, notes)
-                  VALUES ('C-0001', 'Demo Customer', '0300-1234567', 'demo@example.com', 'Male', 'Main Bazaar', 'Demo record - edit or delete me')");
+    $pdo->prepare('INSERT INTO customers (code, name, phone, email, gender, address, notes)
+                   VALUES (?,?,?,?,?,?,?)')
+        ->execute(['C-0001', 'Demo Customer', '0300-1234567', 'demo@example.com', 'Male', 'Main Bazaar', 'Demo record - edit or delete me']);
     $cid = (int) $pdo->lastInsertId();
 
-    $data = addslashes(json_encode([
+    $data = json_encode([
         'kameez_length' => '42', 'shoulder' => '18', 'chest' => '40', 'waist' => '38', 'hip' => '42',
         'daman' => '24', 'sleeve' => '24', 'sleeve_opening' => '5.5', 'armhole' => '9', 'bicep' => '12',
         'neck_width' => '6.5', 'neck_front' => '7', 'neck_back' => '1.5', 'collar' => '15.5', 'chaak' => '15',
         'sw_length' => '40', 'sw_waist' => '38', 'paincha' => '8', 'aasan' => '14', 'thigh' => '24', 'knee' => '18', 'sw_hip' => '42',
-    ], JSON_UNESCAPED_UNICODE));
-    $pdo->exec("INSERT INTO measurements (customer_id, title, method, unit, fitting, ease, garment, data, notes)
-        VALUES ($cid, 'Demo Measurement', 'body', 'in', 'Regular', 'Chest +3\", Waist +3\"', 'Shalwar Kameez', '" . $data . "', 'Standard fit')");
+    ], JSON_UNESCAPED_UNICODE);
+    $pdo->prepare('INSERT INTO measurements (customer_id, title, method, unit, fitting, ease, garment, data, notes)
+                   VALUES (?,?,?,?,?,?,?,?,?)')
+        ->execute([$cid, 'Demo Measurement', 'body', 'in', 'Regular', 'Chest +3", Waist +3"', 'Shalwar Kameez', $data, 'Standard fit']);
     $mid = (int) $pdo->lastInsertId();
 
     $pdo->prepare("INSERT INTO orders (order_no, customer_id, measurement_id, type, pieces, order_date,

@@ -16,14 +16,12 @@
     <?php if ($customer['notes']): ?><p class="note"><i class="fa-solid fa-pen"></i> <?= e($customer['notes']) ?></p><?php endif; ?>
   </div>
   <div class="head-actions">
-    <a class="btn btn-ghost" href="<?= e(url('customer', ['id' => $customer['id']])) ?>"><i class="fa-solid fa-eye"></i> View Profile</a>
     <a class="btn btn-primary" href="<?= e(url('measurement_new', ['customer_id' => $customer['id']])) ?>"><i class="fa-solid fa-ruler-combined"></i> Add Measurement</a>
-    <a class="btn btn-ghost" href="<?= e(url('measurement_history', ['customer_id' => $customer['id']])) ?>"><i class="fa-solid fa-clock-rotate-left"></i> Measurement History</a>
     <a class="btn btn-ghost" href="<?= e(url('order_new', ['customer_id' => $customer['id']])) ?>"><i class="fa-solid fa-scissors"></i> Create Stitching Order</a>
     <a class="btn btn-ghost" href="<?= e(url('customer_edit', ['id' => $customer['id']])) ?>"><i class="fa-solid fa-pen"></i> Edit</a>
     <?php if (is_admin()): ?>
       <form method="post" action="<?= e(url('customer_delete', ['id' => $customer['id']])) ?>" class="inline"
-            onsubmit="return confirm('This will delete the customer and all related orders and measurements. Continue?')">
+            data-confirm="This will delete the customer and all related orders and measurements. Continue?">
         <?= csrf_field() ?><button class="btn btn-sm btn-danger" type="submit"><i class="fa-solid fa-trash"></i></button>
       </form>
     <?php endif; ?>
@@ -34,7 +32,7 @@
   <section class="card">
     <div class="card-head">
       <h2><span class="h-ic bg-teal"><i class="fa-solid fa-ruler-combined"></i></span> Measurements</h2>
-      <a class="btn btn-sm btn-primary" href="<?= e(url('measurement_new', ['customer_id' => $customer['id']])) ?>"><i class="fa-solid fa-plus"></i> Add</a>
+      <a class="btn btn-sm btn-ghost" href="<?= e(url('measurement_history', ['customer_id' => $customer['id']])) ?>"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
     </div>
     <?php if (!$measurements): ?>
       <p class="empty"><i class="fa-solid fa-ruler empty-ic"></i><br>No measurements recorded yet.
@@ -72,7 +70,6 @@
   <section class="card">
     <div class="card-head">
       <h2><span class="h-ic bg-violet"><i class="fa-solid fa-scissors"></i></span> Orders / Jobs</h2>
-      <a class="btn btn-sm btn-primary" href="<?= e(url('order_new', ['customer_id' => $customer['id']])) ?>"><i class="fa-solid fa-plus"></i> Add</a>
     </div>
     <?php if (!$orders): ?>
       <p class="empty"><i class="fa-solid fa-inbox empty-ic"></i><br>No orders found.</p>

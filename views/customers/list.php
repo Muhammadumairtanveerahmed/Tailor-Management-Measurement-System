@@ -36,11 +36,10 @@
           <td class="mono"><?= e($c['code']) ?></td>
           <td><a href="<?= e(url('customer', ['id' => $c['id']])) ?>"><strong><?= e($c['name']) ?></strong></a></td>
           <td class="mono"><?= e($c['phone'] ?: '—') ?></td>
-          <td><?= $c['gender'] === 'Female' ? '<i class="fa-solid fa-venus ic-success"></i>' : '<i class="fa-solid fa-mars" style="color:#2563eb"></i>' ?> <?= e($c['gender'] ?: '—') ?></td>
+          <td><?= $c['gender'] === 'Female' ? '<i class="fa-solid fa-venus ic-success"></i>' : '<i class="fa-solid fa-mars ic-info"></i>' ?> <?= e($c['gender'] ?: '—') ?></td>
           <td class="muted"><?= e($c['address'] ?: '—') ?></td>
           <td class="muted"><?= e(fmt_date($c['updated_at'] ?: $c['created_at'])) ?></td>
           <td class="ta-r nowrap">
-            <a class="btn btn-sm btn-ghost" href="<?= e(url('customer', ['id' => $c['id']])) ?>"><i class="fa-solid fa-eye"></i> View Profile</a>
             <a class="btn btn-sm btn-ghost" href="<?= e(url('order_new', ['customer_id' => $c['id']])) ?>"><i class="fa-solid fa-plus"></i> Order</a>
             <a class="btn btn-sm btn-ghost" href="<?= e(url('customer_edit', ['id' => $c['id']])) ?>"><i class="fa-solid fa-pen"></i></a>
           </td>

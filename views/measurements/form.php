@@ -20,7 +20,6 @@ $errors = $errors ?? [];
       Choose a method, unit and fitting. Values are saved exactly as entered.</p>
   </div>
   <div class="head-actions">
-    <a class="btn btn-ghost" href="<?= e(url('measurement_history', ['customer_id' => $customer['id']])) ?>"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
     <?php if ($editing): ?>
       <a class="btn btn-ghost" target="_blank" href="<?= e(url('measurement_print', ['id' => $measurement['id']])) ?>"><i class="fa-solid fa-print"></i> Print Slip</a>
     <?php endif; ?>
@@ -31,7 +30,7 @@ $errors = $errors ?? [];
   <div class="alert alert-danger"><span><i class="fa-solid fa-circle-xmark"></i> <?= e($errors['values']) ?></span></div>
 <?php endif; ?>
 
-<form method="post" action="<?= e(url('measurement_save')) ?>" novalidate id="measureForm">
+<form method="post" action="<?= e(url('measurement_save')) ?>" novalidate data-measure-form>
   <?= csrf_field() ?>
   <input type="hidden" name="customer_id" value="<?= (int) $customer['id'] ?>">
   <?php if ($editing): ?><input type="hidden" name="id" value="<?= (int) $measurement['id'] ?>"><?php endif; ?>
@@ -41,19 +40,19 @@ $errors = $errors ?? [];
     <div class="card-head"><h2><span class="h-ic bg-info"><i class="fa-solid fa-list-check"></i></span> 1 · Measurement Method</h2></div>
     <div class="method-grid">
       <label class="method-card">
-        <input type="radio" name="method" value="body" <?= $method === 'body' ? 'checked' : '' ?> onchange="syncMethod()">
+        <input type="radio" name="method" value="body" <?= $method === 'body' ? 'checked' : '' ?>>
         <span><i class="fa-solid fa-person"></i> <strong>Body Measurement</strong>
           <small>Taken on the customer's body. Ease is recorded separately.</small></span>
       </label>
       <label class="method-card">
-        <input type="radio" name="method" value="suit" <?= $method === 'suit' ? 'checked' : '' ?> onchange="syncMethod()">
+        <input type="radio" name="method" value="suit" <?= $method === 'suit' ? 'checked' : '' ?>>
         <span><i class="fa-solid fa-shirt"></i> <strong>Existing Stitched Suit</strong>
           <small>Measured flat from a stitched suit. No ease is applied.</small></span>
       </label>
     </div>
     <div class="form-grid" style="margin-top:14px">
       <label class="field"><span>Unit</span>
-        <select name="unit" id="unitSelect" onchange="syncUnit()">
+        <select name="unit" id="unitSelect">
           <?php foreach (MEASUREMENT_UNITS as $k => $label): ?>
             <option value="<?= e($k) ?>" <?= $unit === $k ? 'selected' : '' ?>><?= e($label) ?></option>
           <?php endforeach; ?>
@@ -139,16 +138,3 @@ $errors = $errors ?? [];
     </section>
   </div>
 </form>
-
-<script>
-function syncMethod() {
-  const method = document.querySelector('input[name="method"]:checked').value;
-  document.getElementById('easeBox').style.display = (method === 'body') ? '' : 'none';
-}
-function syncUnit() {
-  const label = document.getElementById('unitSelect').value === 'cm' ? 'cm' : 'in';
-  document.querySelectorAll('.unit-suffix').forEach(el => { el.textContent = label; });
-}
-syncMethod();
-syncUnit();
-</script>

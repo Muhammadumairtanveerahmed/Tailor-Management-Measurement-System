@@ -7,8 +7,9 @@ declare(strict_types=1);
 
 function page_login(): void
 {
-    if (auth_user() !== null) {
-        redirect('dashboard');
+    $current = auth_user();
+    if ($current !== null) {
+        redirect((int) ($current['must_change_password'] ?? 0) === 1 ? 'change_password' : 'dashboard');
     }
     $error = '';
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -17,15 +18,21 @@ function page_login(): void
         if ($username === '' || $password === '') {
             $error = 'Username and password are required.';
         } elseif (auth_attempt($username, $password)) {
-            $to = $_SESSION['after_login'] ?? null;
+            $user = auth_user();
+            if ($user !== null && (int) ($user['must_change_password'] ?? 0) === 1) {
+                flash('warning', 'For your security, please replace the temporary password now.');
+                redirect('change_password');
+            }
+            $to = safe_local_url((string) ($_SESSION['after_login'] ?? ''));
             unset($_SESSION['after_login']);
-            if ($to && str_contains($to, 'index.php')) {
+            if ($to !== null && str_contains($to, 'index.php')) {
                 header('Location: ' . $to);
                 exit;
             }
             redirect('dashboard');
         } else {
-            $error = 'Invalid username or password.';
+            $error = $_SESSION['login_error'] ?? 'Invalid username or password.';
+            unset($_SESSION['login_error']);
         }
     }
     view('login', ['error' => $error, 'title' => 'Login', 'flashes' => take_flashes()], false);
@@ -33,7 +40,44 @@ function page_login(): void
 
 function page_logout(): void
 {
+    require_post();
     auth_logout();
+}
+
+function page_change_password(): void
+{
+    $user = auth_user();
+    if ($user === null) {
+        redirect('login');
+    }
+
+    $errors = [];
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        $current = (string) ($_POST['current_password'] ?? '');
+        $new = (string) ($_POST['new_password'] ?? '');
+        $confirm = (string) ($_POST['confirm_password'] ?? '');
+
+        if (!auth_verify_current_password($current)) {
+            $errors[] = 'Current password is incorrect.';
+        } elseif (!password_is_strong($new)) {
+            $errors[] = 'New password must be at least 10 characters and include uppercase, lowercase and a number.';
+        } elseif ($new !== $confirm) {
+            $errors[] = 'New password and confirmation do not match.';
+        } elseif (hash_equals($current, $new)) {
+            $errors[] = 'New password must be different from the current password.';
+        } else {
+            user_set_password((int) $user['id'], $new, false);
+            session_regenerate_id(true);
+            csrf_rotate();
+            flash('success', 'Password changed successfully.');
+            redirect('dashboard');
+        }
+    }
+
+    view('change_password', [
+        'title' => 'Change Password',
+        'errors' => $errors,
+    ]);
 }
 
 /* =====================================================================
@@ -110,8 +154,8 @@ function page_customer_save(): void
     if ($d['phone'] !== '' && !preg_match('/^[0-9+\- ()]{6,20}$/', $d['phone'])) {
         $errors['phone'] = 'Enter a valid phone number.';
     }
-    if ($d['email'] !== '' && !filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'Enter a valid email address.';
+    if ($d['email'] !== '' && (!filter_var($d['email'], FILTER_VALIDATE_EMAIL) || strlen($d['email']) > 120)) {
+        $errors['email'] = 'Enter a valid email address (max 120 characters).';
     }
     if (!$errors && customer_exists($d['name'], $d['phone'], $id)) {
         $errors['name'] = 'A customer with this name and phone number already exists.';
@@ -152,11 +196,16 @@ function page_customer(): void
 
 function page_customer_delete(): void
 {
+    require_post();
     if (!is_admin()) {
         flash('warning', 'Only administrators can delete records.');
         redirect('customers');
     }
-    $id = (int) get('id');
+    $id = (int) (post('id') ?: get('id'));
+    if ($id <= 0 || customer_find($id) === null) {
+        flash('danger', 'Customer not found.');
+        redirect('customers');
+    }
     customer_delete($id);
     log_activity('customer.delete', (string) $id);
     flash('success', 'Customer and all related records were deleted.');
@@ -285,11 +334,12 @@ function page_measurement_save(): void
 
 function page_measurement_delete(): void
 {
+    require_post();
     if (!is_admin()) {
         flash('warning', 'Only administrators can delete measurements.');
         redirect('customers');
     }
-    $m = measurement_find((int) get('id'));
+    $m = measurement_find((int) (post('id') ?: get('id')));
     if (!$m) {
         redirect('customers');
     }
@@ -353,9 +403,14 @@ function page_order_new(): void
         view('orders/pick_customer', ['title' => 'New Order - Select Customer', 'customers' => customer_list('', 500)]);
         return;
     }
+    $customer = customer_find($customerId);
+    if (!$customer) {
+        flash('danger', 'Customer not found.');
+        redirect('order_new');
+    }
     view('orders/form', [
         'title' => 'New Order',
-        'customer' => customer_find($customerId),
+        'customer' => $customer,
         'order' => [
             'id' => null, 'order_no' => '', 'type' => 'Shalwar Kameez (2 pc)', 'pieces' => 1,
             'fabric' => '', 'fabric_qty' => '', 'order_date' => today(),
@@ -394,34 +449,60 @@ function page_order_save(): void
         flash('danger', 'Please select a customer.');
         redirect('orders');
     }
+    $type = post('type', ORDER_TYPES[0]);
+    $measurementId = post('measurement_id');
+    $pieces = (int) post('pieces', '1');
+    $orderDate = post('order_date', today()) ?: today();
+    $deliveryDate = post('delivery_date');
+    $status = post('status');
+
     $d = [
-        'order_no' => post('order_no'),
+        'order_no' => '', // order numbers are always generated server-side
         'customer_id' => $customerId,
-        'measurement_id' => post('measurement_id'),
-        'type' => post('type', ORDER_TYPES[0]),
-        'pieces' => (int) post('pieces', '1'),
+        'measurement_id' => $measurementId,
+        'type' => in_array($type, ORDER_TYPES, true) ? $type : ORDER_TYPES[0],
+        'pieces' => $pieces,
         'fabric' => post('fabric'),
         'fabric_qty' => post('fabric_qty'),
-        'order_date' => post('order_date', today()) ?: today(),
-        'delivery_date' => post('delivery_date'),
-        'status' => in_array(post('status'), ORDER_STATUSES, true) ? post('status') : 'Pending',
+        'order_date' => $orderDate,
+        'delivery_date' => $deliveryDate,
+        'status' => in_array($status, ORDER_STATUSES, true) ? $status : 'Pending',
         'total' => (float) (post('total', '0') ?: 0),
         'paid' => (float) (post('paid', '0') ?: 0),
         'payment_note' => post('payment_note'),
         'notes' => post('notes'),
     ];
     $errors = [];
-    if ($d['delivery_date'] !== '' && $d['delivery_date'] < $d['order_date']) {
+
+    if (!valid_date($orderDate)) {
+        $errors['order_date'] = 'Enter a valid order date.';
+    }
+    if ($deliveryDate !== '' && !valid_date($deliveryDate)) {
+        $errors['delivery_date'] = 'Enter a valid delivery date.';
+    } elseif ($deliveryDate !== '' && valid_date($orderDate) && $deliveryDate < $orderDate) {
         $errors['delivery_date'] = 'Delivery date cannot be earlier than the order date.';
+    }
+    if ($pieces < 1 || $pieces > 99) {
+        $errors['pieces'] = 'Pieces must be between 1 and 99.';
     }
     if ($d['paid'] < 0 || $d['total'] < 0) {
         $errors['total'] = 'Amount cannot be negative.';
+    } elseif ($d['paid'] > $d['total']) {
+        $errors['paid'] = 'Received amount cannot be greater than the total.';
     }
+    if ($measurementId !== '') {
+        $measurement = measurement_find((int) $measurementId);
+        if (!$measurement || (int) $measurement['customer_id'] !== $customerId) {
+            $errors['measurement_id'] = 'Selected measurement does not belong to this customer.';
+        }
+    }
+
     if ($errors) {
+        $existing = $id ? order_find($id) : null;
         view('orders/form', [
-            'title' => 'New Order',
+            'title' => $id ? 'Edit Order' : 'New Order',
             'customer' => $c,
-            'order' => array_merge($d, ['id' => $id]),
+            'order' => array_merge($d, ['id' => $id, 'order_no' => $existing['order_no'] ?? '']),
             'measurements' => measurements_for($customerId),
             'types' => ORDER_TYPES,
             'errors' => $errors,
@@ -429,7 +510,7 @@ function page_order_save(): void
         return;
     }
     $oid = order_save($d, $id);
-    flash('success', $id ? 'Order updated successfully.' : 'Order ' . 'created successfully.');
+    flash('success', $id ? 'Order updated successfully.' : 'Order created successfully.');
     redirect('order', ['id' => $oid]);
 }
 
@@ -450,10 +531,11 @@ function page_order(): void
 
 function page_order_status(): void
 {
+    require_post();
     $id = (int) post('id');
     $status = post('status');
-    if (!in_array($status, ORDER_STATUSES, true)) {
-        flash('danger', 'Ghalat status.');
+    if (!in_array($status, ORDER_STATUSES, true) || order_find($id) === null) {
+        flash('danger', 'Invalid order or status.');
         redirect('orders');
     }
     order_set_status($id, $status);
@@ -463,11 +545,16 @@ function page_order_status(): void
 
 function page_order_delete(): void
 {
+    require_post();
     if (!is_admin()) {
         flash('warning', 'Only administrators can delete orders.');
         redirect('orders');
     }
-    $id = (int) get('id');
+    $id = (int) (post('id') ?: get('id'));
+    if ($id <= 0 || order_find($id) === null) {
+        flash('danger', 'Order not found.');
+        redirect('orders');
+    }
     order_delete($id);
     flash('success', 'Order deleted successfully.');
     redirect('orders');
@@ -506,25 +593,44 @@ function page_users(): void
             $role = post('role') === 'admin' ? 'admin' : 'staff';
             $active = post('active') === '1' ? 1 : 0;
             $exists = row('SELECT id FROM users WHERE username = ? AND id != ?', [$username, $id]);
-            if ($name === '' || $username === '') {
+            $target = $id > 0 ? user_find($id) : null;
+
+            if ($id > 0 && $target === null) {
+                $errors[] = 'User not found.';
+            } elseif ($name === '' || $username === '') {
                 $errors[] = 'Name and username are required.';
             } elseif (!preg_match('/^[a-z0-9_.-]{3,30}$/i', $username)) {
                 $errors[] = 'Username must be 3-30 characters (a-z, 0-9, _ . -).';
             } elseif ($exists) {
                 $errors[] = 'This username already exists.';
-            } elseif ($id === 0 && strlen($password) < 8) {
-                $errors[] = 'Password must be at least 8 characters.';
-            } elseif ($password !== '' && strlen($password) < 8) {
-                $errors[] = 'Password must be at least 8 characters.';
+            } elseif ($id === 0 && !password_is_strong($password)) {
+                $errors[] = 'Password must be at least 10 characters and include uppercase, lowercase and a number.';
+            } elseif ($password !== '' && !password_is_strong($password)) {
+                $errors[] = 'Password must be at least 10 characters and include uppercase, lowercase and a number.';
+            } elseif ($id > 0 && $id === current_user_id() && ($active !== 1 || $role !== 'admin')) {
+                $errors[] = 'You cannot disable or demote your own administrator account.';
+            } elseif ($target !== null && $target['role'] === 'admin' && (int) $target['active'] === 1
+                && ($role !== 'admin' || $active !== 1) && user_is_last_active_admin($id)) {
+                $errors[] = 'At least one active administrator account is required.';
             } else {
                 user_save($id, $name, $username, $password, $role, $active);
                 flash('success', 'User saved successfully.');
                 redirect('users');
             }
         } elseif ($action === 'delete') {
-            user_delete((int) post('id'));
-            flash('success', 'User deleted successfully.');
-            redirect('users');
+            $id = (int) post('id');
+            $target = user_find($id);
+            if ($target === null) {
+                $errors[] = 'User not found.';
+            } elseif ($id === current_user_id()) {
+                $errors[] = 'You cannot delete your own account.';
+            } elseif (user_is_last_active_admin($id)) {
+                $errors[] = 'At least one active administrator account is required.';
+            } else {
+                user_delete($id);
+                flash('success', 'User deleted successfully.');
+                redirect('users');
+            }
         }
     }
     if ($errors) {
@@ -537,7 +643,7 @@ function page_users(): void
             'active' => (int) ($_POST['active'] ?? 1),
         ];
     } elseif (get('edit') !== '') {
-        $editUser = row('SELECT id, username, name, role, active FROM users WHERE id = ?', [(int) get('edit')]);
+        $editUser = user_find((int) get('edit'));
     }
     view('users', ['title' => 'Users', 'users' => user_list(), 'errors' => $errors, 'editUser' => $editUser]);
 }

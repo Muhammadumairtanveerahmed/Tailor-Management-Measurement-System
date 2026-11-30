@@ -294,7 +294,28 @@ function order_delete(int $id): void
 
 function user_list(): array
 {
-    return rows('SELECT id, username, name, role, active, created_at FROM users ORDER BY id');
+    return rows('SELECT id, username, name, role, active, must_change_password, created_at
+                 FROM users ORDER BY id');
+}
+
+function user_find(int $id): ?array
+{
+    return row('SELECT id, username, name, role, active, must_change_password, created_at
+                FROM users WHERE id = ?', [$id]);
+}
+
+function user_active_admin_count(): int
+{
+    return (int) scalar("SELECT COUNT(*) FROM users WHERE role = 'admin' AND active = 1");
+}
+
+function user_is_last_active_admin(int $id): bool
+{
+    $user = user_find($id);
+    if (!$user || $user['role'] !== 'admin' || (int) $user['active'] !== 1) {
+        return false;
+    }
+    return user_active_admin_count() <= 1;
 }
 
 function user_save(int $id, string $name, string $username, string $password, string $role, int $active): void
@@ -304,15 +325,25 @@ function user_save(int $id, string $name, string $username, string $password, st
             q('UPDATE users SET name=?, username=?, role=?, active=? WHERE id=?',
                 [$name, $username, $role, $active, $id]);
         } else {
-            q('UPDATE users SET name=?, username=?, password_hash=?, role=?, active=? WHERE id=?',
-                [$name, $username, password_hash($password, PASSWORD_DEFAULT), $role, $active, $id]);
+            // A password set by an administrator for another account is temporary.
+            $mustChange = ($id === current_user_id()) ? 0 : 1;
+            q('UPDATE users SET name=?, username=?, password_hash=?, role=?, active=?, must_change_password=? WHERE id=?',
+                [$name, $username, password_hash($password, PASSWORD_DEFAULT), $role, $active, $mustChange, $id]);
         }
         log_activity('user.update', $username);
         return;
     }
-    q('INSERT INTO users (username, password_hash, name, role, active, created_at) VALUES (?,?,?,?,?,?)',
-        [$username, password_hash($password, PASSWORD_DEFAULT), $name, $role, $active, now()]);
+    q('INSERT INTO users (username, password_hash, name, role, active, must_change_password, created_at)
+       VALUES (?,?,?,?,?,?,?)',
+        [$username, password_hash($password, PASSWORD_DEFAULT), $name, $role, $active, 1, now()]);
     log_activity('user.create', $username);
+}
+
+function user_set_password(int $id, string $password, bool $mustChange): void
+{
+    q('UPDATE users SET password_hash = ?, must_change_password = ? WHERE id = ?',
+        [password_hash($password, PASSWORD_DEFAULT), $mustChange ? 1 : 0, $id]);
+    log_activity('user.password', (string) $id);
 }
 
 function user_delete(int $id): void
@@ -320,7 +351,12 @@ function user_delete(int $id): void
     if ($id === current_user_id()) {
         return; // never delete yourself
     }
+    $user = user_find($id);
+    if (!$user) {
+        return;
+    }
     q('DELETE FROM users WHERE id = ?', [$id]);
+    log_activity('user.delete', (string) $user['username']);
 }
 
 /* =====================================================================

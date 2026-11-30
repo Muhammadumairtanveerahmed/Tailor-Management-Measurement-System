@@ -7,10 +7,6 @@ $s = settings_all();
     <h1><i class="fa-solid fa-gauge-high h-ic"></i> Dashboard</h1>
     <p class="muted"><i class="fa-regular fa-calendar"></i> <?= e(date('l, d M Y')) ?> · <?= e($s['shop_name'] ?? '') ?></p>
   </div>
-  <div class="head-actions">
-    <a class="btn btn-primary" href="<?= e(url('order_new')) ?>"><i class="fa-solid fa-plus"></i> New Order</a>
-    <a class="btn btn-ghost" href="<?= e(url('customers')) ?>"><i class="fa-solid fa-users"></i> Customers</a>
-  </div>
 </div>
 
 <div class="stats">
@@ -105,7 +101,6 @@ $s = settings_all();
 <section class="card">
   <div class="card-head">
     <h2><span class="h-ic bg-violet"><i class="fa-solid fa-list-check"></i></span> Latest Orders</h2>
-    <a class="btn btn-sm btn-ghost" href="<?= e(url('orders')) ?>">All orders <i class="fa-solid fa-arrow-right"></i></a>
   </div>
   <?php if (!$latest): ?>
     <p class="empty"><i class="fa-solid fa-scissors empty-ic"></i><br>No orders yet.

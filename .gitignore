@@ -1,0 +1,11 @@
+# Runtime database, local secrets and logs must never be committed.
+/data/*.sqlite
+/data/*.sqlite-wal
+/data/*.sqlite-shm
+/data/config.local.php
+/data/*.log
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+*.tmp
